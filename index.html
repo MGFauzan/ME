@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>INSIDE THE DRIVE — Cinematic Interactive Presentation</title>
+<style>
+:root{--bg:#050914;--panel:#0d1728;--line:#20344e;--cyan:#5de4ff;--blue:#4e91ff;--gold:#ffc66d;--muted:#9db0c8;--white:#f3f7ff}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--white);font-family:Inter,Segoe UI,Arial,sans-serif}
+body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse at 70% 45%,#112a43 0,transparent 48%),linear-gradient(135deg,#050914,#08101d 60%,#030711);pointer-events:none}
+#app{position:relative;width:100vw;height:100vh;display:flex;flex-direction:column}
+.top{height:54px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;border-bottom:1px solid #20334b;background:#050a14d9;z-index:5}
+.brand{font-size:12px;letter-spacing:.22em;font-weight:800}.brand b{color:var(--cyan)}.topright{display:flex;gap:14px;align-items:center;color:var(--muted);font-size:11px}
+button{font:inherit;cursor:pointer;color:inherit;border:1px solid #29415e;background:#102039;border-radius:9px;padding:9px 13px;transition:.2s}
+button:hover{border-color:var(--cyan);background:#17304d;transform:translateY(-1px)}button:active{transform:scale(.97)}
+button.primary{background:linear-gradient(120deg,#087f9e,#2356a5);border-color:#52dfff;color:white;font-weight:800}
+button.ghost{background:transparent}.main{position:relative;flex:1;min-height:0;overflow:hidden}
+.slide{position:absolute;inset:0;display:none;padding:clamp(22px,4vw,56px);overflow:auto;animation:enter .55s cubic-bezier(.2,.8,.2,1)}
+.slide.active{display:flex;flex-direction:column}
+@keyframes enter{from{opacity:0;transform:translateY(22px) scale(.985);filter:blur(5px)}to{opacity:1;transform:none;filter:none}}
+.kicker{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:var(--cyan);font-weight:800;margin-bottom:15px}
+h1{font-size:clamp(42px,7vw,92px);line-height:.96;letter-spacing:-.055em;margin:0 0 20px;max-width:900px}
+h2{font-size:clamp(30px,4vw,54px);letter-spacing:-.04em;line-height:1.03;margin:0 0 14px}
+h3{font-size:18px;margin:0 0 8px}.lead{font-size:clamp(16px,1.8vw,22px);line-height:1.55;color:#c1d0e2;max-width:720px}
+.small{font-size:12px;color:var(--muted);line-height:1.55}.accent{color:var(--cyan)}.gold{color:var(--gold)}
+.hero{display:grid;grid-template-columns:1.02fr .98fr;align-items:center;gap:3vw;height:100%}
+.visual{position:relative;min-height:300px;height:min(60vh,580px);border:1px solid #1b3552;border-radius:22px;background:radial-gradient(ellipse at 50% 48%,#173654 0,#0a1424 48%,#060c17 78%);overflow:hidden;box-shadow:0 30px 100px #0008}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+.visual:after{content:"LIVE 3D MODEL · DRAG TO ORBIT";position:absolute;bottom:14px;left:16px;font-size:9px;letter-spacing:.16em;color:#7f9bb9}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:stretch}
+.card{background:linear-gradient(145deg,#102038e8,#091322ed);border:1px solid #203a57;border-radius:16px;padding:20px;box-shadow:0 15px 45px #0003}
+.cards3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:24px}
+.metric{font-size:clamp(28px,4vw,48px);font-weight:800;letter-spacing:-.04em;color:var(--cyan)}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:24px;min-height:0;flex:1}
+.lab{display:grid;grid-template-columns:1.05fr .95fr;gap:18px;min-height:0;flex:1}
+.stage{min-height:340px;position:relative;border-radius:18px;overflow:hidden;border:1px solid #23415f;background:radial-gradient(ellipse at center,#153b58,#081323 72%)}
+.controls{display:flex;flex-direction:column;gap:12px;overflow:auto}
+.control{background:#0b1728;border:1px solid #1d3450;border-radius:12px;padding:12px}
+.control label{display:flex;justify-content:space-between;gap:12px;font-size:12px;color:#c4d4e6;margin-bottom:8px}
+input[type=range]{width:100%;accent-color:#55ddff}
+select{background:#091525;color:white;border:1px solid #34506d;border-radius:8px;padding:8px;width:100%}
+.readout{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.readout .card{padding:12px}.readout strong{display:block;font-size:23px;color:var(--cyan)}
+.actionrow{display:flex;gap:8px;flex-wrap:wrap}
+.pill{display:inline-block;padding:6px 10px;border-radius:999px;border:1px solid #31506e;color:#a9c7df;font-size:10px;letter-spacing:.08em}
+.nav{height:68px;display:flex;align-items:center;gap:14px;padding:0 22px;border-top:1px solid #1b2d43;background:#060c17;z-index:5}
+.nav .spacer{flex:1}.progress{height:3px;background:#182a40;position:absolute;top:0;left:0;right:0}.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),#7a9cff);transition:width .3s}
+#counter{font-variant-numeric:tabular-nums;color:#91a9c3;font-size:12px;min-width:52px}
+#dots{display:flex;gap:5px;align-items:center}.dot{width:5px;height:5px;padding:0;border:0;border-radius:99px;background:#31445b}.dot.on{width:20px;background:var(--cyan)}
+.overlay{position:fixed;inset:0;background:#020611eF;z-index:20;display:none;align-items:center;justify-content:center;padding:24px}.overlay.show{display:flex}.modal{max-width:850px;width:100%;max-height:85vh;overflow:auto;background:#0b1728;border:1px solid #31506e;border-radius:18px;padding:24px}
+.list{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.list button{text-align:left}
+.log{font-size:12px;color:#a9c0d7;line-height:1.7;max-height:130px;overflow:auto}
+.bar{height:8px;background:#1b2b40;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#38d9f5,#ffc66d);width:0;transition:width .35s}
+.quizopt{display:block;width:100%;text-align:left;margin:8px 0}.correct{border-color:#42d9a0!important;background:#0c493b!important}.wrong{border-color:#ff7373!important;background:#4a2028!important}
+footer{font-size:10px;color:#66809d;margin-top:14px}
+@media(max-width:850px){.hero,.split,.lab{grid-template-columns:1fr}.visual{height:38vh;min-height:230px}.stage{min-height:270px}.cards3{grid-template-columns:1fr}.slide{padding:22px}.top{padding:0 12px}.nav{padding:0 10px}#dots{display:none}}
+
+/* ===== INSIDE THE DRIVE / VISUAL SYSTEM V6 ===== */
+:root{--bg:#f4f7fb;--panel:#ffffff;--line:#dce5ef;--cyan:#087f9b;--blue:#245de8;--gold:#bd7419;--muted:#61748b;--white:#17283d}
+html,body{background:#f4f7fb;color:#17283d}
+body:before{background:radial-gradient(ellipse at 78% 28%,#d9e9ff 0,transparent 42%),radial-gradient(ellipse at 10% 85%,#e5f5f4 0,transparent 35%),linear-gradient(135deg,#f8fafc,#edf3f9 70%,#f8fafc)}
+.top{background:#ffffffed;border-bottom:1px solid #dce5ef;box-shadow:0 4px 20px #1a35500a}
+.topright{color:#667991}.brand b{color:#245de8}
+button{color:#1c3048;border:1px solid #d6e1ed;background:#fff;border-radius:11px;box-shadow:0 3px 12px #19395b08}
+button:hover{border-color:#8aa9f4;background:#f4f7ff;box-shadow:0 9px 22px #1c477414}
+button.primary{background:linear-gradient(120deg,#245de8,#087f9b);border-color:#245de8;color:white;box-shadow:0 8px 22px #245de82b}
+.kicker{color:#087f9b}
+h1,h2,h3{color:#14283f}
+.lead{color:#52677f}.small{color:#657991}.accent{color:#245de8}.gold{color:#a96514}
+.visual{border:1px solid #d6e2ef;background:radial-gradient(ellipse at 50% 42%,#e9f4ff 0,#dce8f5 50%,#cddced 100%);box-shadow:0 24px 70px #27456618}
+.visual:after{color:#607b98;background:#ffffffc9;border:1px solid #d9e4ef;border-radius:99px;padding:7px 10px;bottom:12px;left:12px}
+.card{background:linear-gradient(145deg,#ffffff,#f4f7fb);border:1px solid #dce5ef;box-shadow:0 12px 32px #24456510;color:#17283d}
+.metric{color:#245de8}
+.stage{border:1px solid #cbd9e8;background:radial-gradient(ellipse at center,#d9e9f7,#b9cce0 75%);box-shadow:inset 0 0 60px #ffffff55}
+.control{background:#f8fafc;border:1px solid #dce5ef}
+.control label{color:#4c6179}
+input[type=range]{accent-color:#245de8}
+select{background:#fff;color:#17283d;border:1px solid #cbd9e8}
+.pill{border:1px solid #cbd9e8;color:#536a83;background:#fff}
+.nav{background:#ffffffed;border-top:1px solid #dce5ef;box-shadow:0 -5px 20px #24456508}
+#counter{color:#657991}#dots .dot{background:#c4d0de}#dots .dot.on{background:#245de8}
+.progress{background:#e0e8f1}.progress i{background:linear-gradient(90deg,#245de8,#08a9b7)}
+.overlay{background:#17283dcc;backdrop-filter:blur(12px)}
+.modal{background:#fff;color:#17283d;border:1px solid #dce5ef;box-shadow:0 30px 90px #0d203c33}
+.list button{text-align:left}
+.log{color:#536981}
+.bar{background:#e1e9f2}
+.quizopt{background:#fff}.correct{border-color:#119b75!important;background:#e5f8f1!important;color:#17644f!important}.wrong{border-color:#d94d58!important;background:#fff0f1!important;color:#8d2630!important}
+footer{color:#71849a}
+@media(max-width:850px){.topright #chapter{display:none}.nav{gap:7px}}
+/* Rich motion language: layered depth, parallax, soft camera drift and precise UI feedback. */
+.slide.active .card{animation:cardArrive .7s both}
+.slide.active .card:nth-child(2){animation-delay:.08s}.slide.active .card:nth-child(3){animation-delay:.16s}
+@keyframes cardArrive{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.visual canvas,.stage canvas{position:relative;z-index:1}
+.visual .depth-stage{position:absolute;z-index:2;right:7%;top:9%;width:54%;height:76%;pointer-events:none;perspective:900px;display:grid;place-items:center;opacity:.92}
+.depth-hdd{position:relative;width:220px;height:220px;transform-style:preserve-3d;transform:rotateX(63deg) rotateZ(-24deg);filter:drop-shadow(0 25px 22px #203e5c33)}
+.depth-platter{position:absolute;inset:0;border-radius:50%;border:9px solid #8fa3b9;background:repeating-radial-gradient(circle,#dbe7f2 0 2px,#a8bbcf 3px 4px,#e9f0f7 5px 8px);box-shadow:inset 0 0 0 9px #7d94ae,0 12px 0 #7189a4,0 19px 0 #526d8a;transform:translateZ(14px);animation:platterSpin 12s linear infinite}
+.depth-platter:before{content:"";position:absolute;inset:38%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#6c8299 42%,#334d69 70%);border:7px solid #d7e1eb}
+.depth-platter:after{content:"";position:absolute;inset:12%;border:2px solid #8db2d1;border-radius:50%;box-shadow:0 0 0 18px #ffffff30,0 0 0 37px #ffffff20}
+.depth-arm{position:absolute;z-index:3;width:145px;height:18px;left:104px;top:104px;border-radius:20px;background:linear-gradient(#f5f8fc,#9eb0c2 48%,#637b96);transform:translateZ(43px) rotate(-28deg);transform-origin:12px 50%;box-shadow:0 5px 9px #253f5b55}
+.depth-arm:before{content:"";position:absolute;width:34px;height:34px;left:-12px;top:-8px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#6f849b 60%,#334e6b);border:3px solid #d8e1eb}
+.depth-arm:after{content:"";position:absolute;right:-5px;top:-5px;width:24px;height:28px;border-radius:5px;background:linear-gradient(90deg,#245de8,#8eb8ff);box-shadow:0 0 16px #245de866}
+.depth-glow{position:absolute;inset:-22px;border-radius:50%;background:radial-gradient(circle,#6bb8ff2a,transparent 68%);transform:translateZ(-18px)}
+@keyframes platterSpin{to{transform:translateZ(14px) rotate(360deg)}}
+.depth-static .depth-platter{animation:none}
+.depth-static .depth-arm{transform:translateZ(43px) rotate(-15deg)}
+.visual .depth-stage.small-model{width:40%;height:58%;right:5%;top:18%;opacity:.72;transform:scale(.8)}
+/* 2D motion + still infographic primitives */
+.motion-orbit{position:absolute;z-index:2;left:10%;top:12%;width:76px;height:76px;border:1px solid #245de866;border-radius:50%;pointer-events:none;animation:orbitFloat 7s ease-in-out infinite}
+.motion-orbit:before,.motion-orbit:after{content:"";position:absolute;width:9px;height:9px;border-radius:50%;background:#08a9b7;box-shadow:0 0 15px #08a9b7}
+.motion-orbit:before{left:8px;top:12px}.motion-orbit:after{right:3px;bottom:15px;background:#245de8}
+@keyframes orbitFloat{50%{transform:translate(14px,-10px) rotate(180deg)}}
+.diagram2d{display:flex;align-items:center;justify-content:center;gap:10px;min-height:84px;margin:12px 0;padding:12px;border:1px solid #dce5ef;border-radius:14px;background:linear-gradient(120deg,#f7fbff,#eaf2fa);overflow:hidden}
+.diagram2d .node{display:grid;place-items:center;min-width:44px;height:40px;padding:0 10px;border-radius:10px;background:#fff;border:1px solid #cbd9e8;color:#245de8;font-size:11px;font-weight:800;box-shadow:0 5px 12px #1d3d5c10}
+.diagram2d .arrow{color:#08a9b7;font-size:20px;animation:arrowPulse 1.4s ease-in-out infinite}
+.diagram2d.static .arrow{animation:none}
+@keyframes arrowPulse{50%{transform:translateX(5px);opacity:.5}}
+.pulse-line{height:3px;flex:1;background:linear-gradient(90deg,#245de8,#08a9b7,#245de8);background-size:200% 100%;animation:lineFlow 2s linear infinite}
+@keyframes lineFlow{to{background-position:200% 0}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
+
+
+/* v7: gerakan organik + material */
+button{transition:transform .38s cubic-bezier(.34,1.56,.64,1),box-shadow .25s ease,border-color .25s ease,background .25s ease}
+button:active{transform:scale(.96);transition-duration:.12s}
+.depth-platter{background:repeating-radial-gradient(circle,#0000 0 2px,#1d3a5712 3px 4px),repeating-conic-gradient(#0000 0 9deg,#1d3a5712 9deg 10deg),radial-gradient(circle,#e3ecf5 0,#b3c4d6 70%,#8aa1b7 100%)}
+.depth-hdd:before{content:"";position:absolute;inset:0;border-radius:50%;transform:translateZ(16px);pointer-events:none;background:conic-gradient(from 20deg,#fff0 0 8%,#ffffffb0 14%,#fff0 22% 52%,#ffffff80 60%,#fff0 68%)}
+.depth-hdd{animation:camDrift 11s ease-in-out infinite}
+@keyframes camDrift{0%,100%{transform:rotateX(63deg) rotateZ(-24deg)}50%{transform:rotateX(58deg) rotateZ(-16deg)}}
+.depth-arm{animation:armSeek 9s infinite}
+.depth-static .depth-arm{animation:none}
+@keyframes armSeek{
+0%,10%{transform:translateZ(43px) rotate(-28deg);animation-timing-function:cubic-bezier(.5,0,.2,1.25)}
+30%,48%{transform:translateZ(43px) rotate(-12deg);animation-timing-function:cubic-bezier(.5,0,.2,1.25)}
+66%,80%{transform:translateZ(43px) rotate(-21deg);animation-timing-function:cubic-bezier(.5,0,.2,1.25)}
+100%{transform:translateZ(43px) rotate(-28deg)}}
+</style>
+</head>
+<body><div id="app">
+<header class="top"><div class="brand">INSIDE <b>THE DRIVE</b> <span style="color:#66809d">/ FIELD NOTES</span></div><div class="topright"><span id="chapter">INTRODUCTION</span><button class="ghost" id="overviewBtn">☷ Slides</button><button class="ghost" id="fullBtn">⛶</button></div></header>
+<div class="main"><div class="progress"><i id="prog"></i></div>
+
+<section class="slide active" data-title="Opening">
+ <div class="hero"><div><div class="kicker">Electromagnetic engineering · interactive edition</div><h1>INSIDE<br><span class="accent">THE DRIVE.</span></h1><p class="lead">Satu perangkat. Dua dunia fisika. Dari medan elektromagnetik makro hingga spin elektron pada skala nanometer.</p><p class="small">Analisis fenomena medan elektromagnetik pada Hard Disk Drive sebagai sistem penyimpanan data magnetik skala nano.</p><div class="actionrow" style="margin-top:25px"><button class="primary" onclick="go(1)">MULAI PERJALANAN →</button><span class="pill">15 CHAPTERS</span><span class="pill">3D + LIVE LABS</span></div></div><div class="visual"><canvas id="hero3d"></canvas></div></div>
+</section>
+
+<section class="slide" data-title="The paradox"><div class="kicker">01 / The paradox</div><h2>Bagaimana data bisa <span class="accent">menetap</span> di atas piringan yang terus berputar?</h2><div class="grid2" style="margin-top:22px"><div class="card"><div class="metric">7.200</div><h3>RPM</h3><p class="small">Piringan bergerak cepat, tetapi bit magnetik harus tetap stabil selama bertahun-tahun.</p></div><div class="card"><div class="metric">1–2 nm</div><h3>Fly height</h3><p class="small">Kepala baca/tulis melayang sangat dekat dengan media tanpa menyentuh permukaan.</p></div></div><p class="lead" style="margin-top:25px">Konflik utamanya: menulis cukup kuat, menyimpan cukup stabil, membaca cukup sensitif—dan melakukan semuanya pada ruang yang sangat kecil.</p></section>
+
+<section class="slide" data-title="Anatomy"><div class="kicker">02 / Anatomy of a drive</div><h2>Kenali mesin di balik data.</h2><div class="split"><div class="visual"><canvas id="anatomy3d"></canvas></div><div class="card"><h3 id="partTitle">Platter — media magnetik</h3><p class="lead" id="partText">Piringan berlapis material feromagnetik menyimpan bit sebagai orientasi magnetisasi.</p><div class="list" style="margin-top:20px"><button onclick="showPart('platter')">01 · Platter</button><button onclick="showPart('spindle')">02 · Spindle</button><button onclick="showPart('head')">03 · Read/write head</button><button onclick="showPart('arm')">04 · Actuator arm</button><button onclick="showPart('vcm')">05 · Voice coil motor</button></div><p class="small" style="margin-top:18px">Klik komponen untuk menyorot bagian dan membaca fungsinya. Drag visual untuk mengorbit.</p></div></div></section>
+
+<section class="slide" data-title="Write physics"><div class="kicker">03 / Writing a bit</div><h2>Arus listrik menjadi <span class="accent">magnetisasi.</span></h2><p class="lead">Kumparan pada write head menghasilkan gaya gerak magnetik. Ketika medan tulis melampaui koersivitas media, orientasi bit dapat dibalik.</p><div class="cards3"><div class="card"><div class="metric">N·I</div><h3>Hukum Ampère</h3><p class="small">Gaya gerak magnetik bertambah dengan jumlah lilitan dan arus.</p></div><div class="card"><div class="metric">Φ</div><h3>Fluks magnetik</h3><p class="small">Fluks mengikuti reluktansi lintasan magnetik dan geometri inti.</p></div><div class="card"><div class="metric">Hwrite</div><h3>Ambang switching</h3><p class="small">Bit beralih ketika medan tulis efektif melampaui koersivitas.</p></div></div></section>
+
+<section class="slide" data-title="Ampere lab"><div class="kicker">04 / Interactive experiment</div><h2>Lab 01 — Build a write field.</h2><p class="small">Atur arus, jumlah lilitan, dan gap. Jalankan eksperimen untuk melihat apakah medan konseptual melampaui ambang media.</p><div class="lab"><div class="stage"><canvas id="coil3d"></canvas></div><div class="controls" id="ampControls">
+ <div class="control"><label>Arus kumparan <b id="iv">40 mA</b></label><input id="current" type="range" min="5" max="120" value="40"></div>
+ <div class="control"><label>Jumlah lilitan <b id="nv">20 turns</b></label><input id="turns" type="range" min="5" max="80" value="20"></div>
+ <div class="control"><label>Write gap <b id="gv">80 nm</b></label><input id="gap" type="range" min="20" max="160" value="80"></div>
+ <div class="control"><label>Koersivitas media Hc <b id="hcv">18 a.u.</b></label><input id="hc" type="range" min="5" max="50" value="18"></div>
+ <div class="readout"><div class="card"><span class="small">Medan model</span><strong id="fieldOut">10.0</strong></div><div class="card"><span class="small">Bit state</span><strong id="bitOut">UNWRITTEN</strong></div></div>
+ <div class="actionrow"><button class="primary" onclick="runAmp()">⚡ PULSE WRITE</button><button onclick="resetAmp()">RESET</button></div><div class="bar"><i id="ampBar"></i></div><p class="small" id="ampFeedback">Ubah parameter lalu kirim pulsa.</p>
+ </div></div></section>
+
+<section class="slide" data-title="LMR to PMR"><div class="kicker">05 / Architecture shift</div><h2>Dari mendatar menjadi <span class="accent">tegak lurus.</span></h2><div class="split"><div class="visual"><canvas id="orientation3d"></canvas></div><div class="card"><div class="actionrow"><button id="lmrBtn" class="primary" onclick="setOrientation('lmr')">LMR</button><button id="pmrBtn" onclick="setOrientation('pmr')">PMR</button></div><h3 id="orientationTitle" style="margin-top:20px">Longitudinal Magnetic Recording</h3><p class="lead" id="orientationText">Magnetisasi bit sejajar dengan bidang piringan. Saat bit makin rapat, interaksi demagnetisasi antarbit menjadi tantangan.</p><p class="small">PMR menggunakan orientasi tegak lurus dan Soft Magnetic Underlayer (SUL) sebagai jalur balik fluks.</p></div></div></section>
+
+<section class="slide" data-title="Magnetic trilemma"><div class="kicker">06 / The nanoscale limit</div><h2>Magnetic trilemma.</h2><p class="lead">Kerapatan tinggi membutuhkan grain kecil. Tetapi grain kecil lebih rentan terhadap fluktuasi termal. Menaikkan anisotropi membantu stabilitas, tetapi membuat penulisan lebih sulit.</p><div class="cards3"><div class="card"><h3>Small grains</h3><p class="small">SNR membutuhkan banyak grain per bit, sehingga ukuran grain ingin diperkecil.</p></div><div class="card"><h3>Thermal stability</h3><p class="small">Penghalang energi KᵤV harus cukup besar dibanding energi termal kBT.</p></div><div class="card"><h3>Writeability</h3><p class="small">Anisotropi yang tinggi membutuhkan medan tulis lebih kuat.</p></div></div></section>
+
+<section class="slide" data-title="Thermal lab"><div class="kicker">07 / Interactive experiment</div><h2>Lab 02 — Will the bit survive?</h2><p class="small">Ubah diameter grain, anisotropi, dan temperatur. Model menghitung rasio Δ = KᵤV/kBT; kriteria ilustratif kestabilan jangka panjang sekitar Δ ≥ 60.</p><div class="lab"><div class="stage"><canvas id="grain3d"></canvas></div><div class="controls">
+ <div class="control"><label>Diameter grain <b id="dv">7 nm</b></label><input id="diam" type="range" min="3" max="12" step=".5" value="7"></div>
+ <div class="control"><label>Anisotropi Kᵤ <b id="kuv">4 MJ/m³</b></label><input id="ku" type="range" min="1" max="8" step=".25" value="4"></div>
+ <div class="control"><label>Temperatur <b id="tv">300 K</b></label><input id="temp" type="range" min="200" max="500" value="300"></div>
+ <div class="readout"><div class="card"><span class="small">Thermal stability Δ</span><strong id="deltaOut">—</strong></div><div class="card"><span class="small">Status</span><strong id="stableOut">—</strong></div></div>
+ <div class="actionrow"><button class="primary" onclick="calcThermal()">CALCULATE</button><button onclick="presetThermal()">HAMR MEDIA</button></div><p class="small" id="thermalFeedback">Atur variabel dan hitung stabilitas.</p>
+ </div></div></section>
+
+<section class="slide" data-title="HAMR"><div class="kicker">08 / Energy-assisted recording</div><h2>HAMR: panaskan untuk <span class="gold">menulis</span>, dinginkan untuk menyimpan.</h2><div class="split"><div class="visual"><canvas id="hamr3d"></canvas></div><div class="card"><p class="lead">Laser dan Near-Field Transducer memusatkan energi pada area nano. Saat suhu mendekati/menembus suhu Curie, koersivitas turun sehingga medan tulis dapat membalik bit.</p><div class="actionrow" style="margin:20px 0"><button class="primary" onclick="hamrStep()">NEXT PROCESS STEP →</button><button onclick="hamrReset()">RESET</button></div><div class="metric" id="hamrTemp">25°C</div><h3 id="hamrTitle">1. Cold media</h3><p class="small" id="hamrDesc">Media berada pada kondisi stabil; bit mempertahankan orientasinya.</p><div class="bar"><i id="hamrBar" style="width:0"></i></div></div></div></section>
+
+<section class="slide" data-title="Read sensors"><div class="kicker">09 / Reading a bit</div><h2>Dari induksi ke <span class="accent">spintronika.</span></h2><p class="lead">Sensor magnetoresistif membaca medan bit sebagai perubahan resistansi, bukan hanya mengandalkan tegangan induksi.</p><div class="split"><div class="visual"><canvas id="sensor3d"></canvas></div><div class="card"><label class="small">Pilih teknologi sensor</label><select id="sensorSelect" onchange="sensorChange()"><option value="amr">AMR — Anisotropic MR</option><option value="gmr">GMR — Giant MR</option><option value="tmr" selected>TMR — Tunnel MR</option></select><div class="metric" id="sensorValue" style="margin-top:24px">200–604%</div><h3 id="sensorName">Tunneling Magnetoresistance</h3><p class="lead" id="sensorDesc">Elektron menembus penghalang isolator ultra-tipis, umumnya MgO kristalin. Resistansi berubah menurut konfigurasi magnetisasi lapisan.</p><p class="small">604% adalah hasil laboratorium yang dilaporkan pada kondisi tertentu, bukan angka universal semua drive.</p></div></div></section>
+
+<section class="slide" data-title="Wallace loss"><div class="kicker">10 / Spacing loss</div><h2>Jarak beberapa nanometer bisa menghapus <span class="gold">sinyal.</span></h2><p class="lead">Model Wallace: amplitudo sinyal turun eksponensial terhadap jarak head-media dan panjang gelombang spasial.</p><div class="lab"><div class="stage"><canvas id="wallace3d"></canvas></div><div class="controls"><div class="control"><label>Fly height d <b id="flyv">2 nm</b></label><input id="fly" type="range" min=".5" max="10" step=".5" value="2"></div><div class="control"><label>Wavelength λ <b id="wavev">40 nm</b></label><input id="wave" type="range" min="15" max="100" value="40"></div><div class="readout"><div class="card"><span class="small">Relative signal</span><strong id="signalOut">—</strong></div><div class="card"><span class="small">Spacing loss</span><strong id="lossOut">—</strong></div></div><button class="primary" onclick="calcWallace()">UPDATE SIGNAL</button><p class="small" id="wallaceFeedback">Geser fly-height dan lihat atenuasi sinyal.</p></div></div></section>
+
+<section class="slide" data-title="Actuation"><div class="kicker">11 / Precision motion</div><h2>VCM: menggerakkan head dengan <span class="accent">gaya Lorentz.</span></h2><div class="split"><div class="visual"><canvas id="vcm3d"></canvas></div><div class="card"><p class="lead">Arus pada kumparan di dalam medan magnet permanen menghasilkan gaya yang memutar actuator arm menuju track yang dituju.</p><div class="control"><label>Arus I <b id="vcmiv">0.5 A</b></label><input id="vcmI" type="range" min="0" max="2" step=".05" value=".5"></div><div class="control"><label>Panjang kawat aktif L <b id="vcmLv">0.08 m</b></label><input id="vcmL" type="range" min=".02" max=".2" step=".01" value=".08"></div><div class="control"><label>Medan magnet B <b id="vcmbv">0.4 T</b></label><input id="vcmB" type="range" min=".1" max="1.2" step=".05" value=".4"></div><div class="metric" id="forceOut">0.016 N</div><p class="small">F = I L B (magnitudo, asumsi orientasi tegak lurus). Model sederhana, belum memasukkan torsi, geometri, dan dinamika servo.</p></div></div></section>
+
+<section class="slide" data-title="Recording strategies"><div class="kicker">12 / Beyond conventional PMR</div><h2>Strategi untuk menembus batas.</h2><div class="cards3"><div class="card"><h3 class="accent">ePMR / MAMR</h3><p class="small">Bantuan energi listrik atau gelombang mikro untuk mempermudah switching magnetisasi.</p></div><div class="card"><h3 class="accent">SMR</h3><p class="small">Track ditulis saling tumpang tindih seperti genteng, meningkatkan kerapatan track.</p></div><div class="card"><h3 class="accent">TDMR</h3><p class="small">Informasi dari beberapa track dianalisis bersama untuk mengurangi interferensi antartrack.</p></div></div><div class="visual" style="height:32vh;margin-top:20px"><canvas id="smr3d"></canvas></div></section>
+
+<section class="slide" data-title="Knowledge check"><div class="kicker">13 / Challenge mode</div><h2>Engineer checkpoint.</h2><p class="lead">Uji apakah kamu memahami hubungan antarvariabel—bukan sekadar menghafal singkatan.</p><div class="card" style="max-width:850px;margin-top:18px"><div class="pill" id="qCount">QUESTION 1 / 4</div><h3 id="question" style="font-size:24px;margin:18px 0">Apa yang terjadi jika arus kumparan dinaikkan, dengan parameter lain tetap?</h3><div id="options"></div><p id="quizFeedback" class="small"></p><div class="actionrow"><button class="primary" onclick="nextQuestion()" id="nextQ" disabled>LANJUT →</button><strong class="metric" id="score" style="font-size:25px;margin-left:auto">0 XP</strong></div></div></section>
+
+<section class="slide" data-title="Conclusion"><div class="hero"><div><div class="kicker">14 / The bigger picture</div><h2>HDD adalah <span class="accent">laboratorium elektromagnetik</span> dalam satu perangkat.</h2><p class="lead">Ampère menulis. Anisotropi menjaga. HAMR membuka jendela switching. Spintronika membaca. Lorentz menggerakkan. Semua bertemu pada skala nano.</p><div class="actionrow" style="margin-top:24px"><button class="primary" onclick="go(0)">↺ REPLAY PRESENTATION</button><button onclick="openOverview()">PILIH SLIDE</button></div><footer>Materi diringkas dari artikel kajian IEEE HDD — Medan Elektromagnetik. Persamaan dan simulasi interaktif adalah model edukasi konseptual.</footer></div><div class="visual"><canvas id="end3d"></canvas></div></div></section>
+
+</div>
+<nav class="nav"><button onclick="prev()">← BACK</button><div id="dots"></div><span class="spacer"></span><span id="counter">01 / 14</span><button class="primary" onclick="next()">NEXT →</button></nav>
+</div>
+<div class="overlay" id="overview"><div class="modal"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="font-size:30px">Slide navigator</h2><button onclick="closeOverview()">✕</button></div><div class="list" id="slideList"></div></div></div>
+<script>
+const slides=[...document.querySelectorAll('.slide')];let idx=0;
+function go(n){idx=Math.max(0,Math.min(slides.length-1,n));slides.forEach((s,i)=>s.classList.toggle('active',i===idx));document.getElementById('counter').textContent=String(idx+1).padStart(2,'0')+' / '+slides.length;document.getElementById('chapter').textContent=slides[idx].dataset.title.toUpperCase();document.getElementById('prog').style.width=((idx+1)/slides.length*100)+'%';document.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('on',i===idx));}
+function next(){go(idx+1)}function prev(){go(idx-1)}
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();next()}if(e.key==='ArrowLeft')prev();if(e.key==='Home')go(0);if(e.key==='End')go(slides.length-1);if(e.key==='Escape')closeOverview()});
+const dots=document.getElementById('dots');slides.forEach((s,i)=>{let b=document.createElement('button');b.className='dot';b.title=s.dataset.title;b.onclick=()=>go(i);dots.appendChild(b)});
+const list=document.getElementById('slideList');slides.forEach((s,i)=>{let b=document.createElement('button');b.textContent=String(i+1).padStart(2,'0')+' · '+s.dataset.title;b.onclick=()=>{go(i);closeOverview()};list.appendChild(b)});
+function openOverview(){document.getElementById('overview').classList.add('show')}function closeOverview(){document.getElementById('overview').classList.remove('show')}
+document.getElementById('overviewBtn').onclick=openOverview;document.getElementById('fullBtn').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.();
+function setupCanvas(id,kind){
+const c=document.getElementById(id);if(!c)return;const ctx=c.getContext('2d');
+const S=Math.sin,Co=Math.cos,PI=Math.PI,hdd=['hdd','anatomy','end'].includes(kind);
+let W=1,H=1,dpr=1,yaw=-.3,tilt=.92,vyaw=0,drag=false,lx=0,ly=0,last=performance.now(),T=0,spin=0,spinV=0,seek=.55,seekV=0,seekT=.55,seekW=0,stepIdx=-1,ye=0,u=100;
+const st={pat:Array.from({length:96},()=>Math.random()<.5)},cl=(v,a,b)=>Math.max(a,Math.min(b,v)),ez=(dt,k)=>1-Math.pow(k,dt),rnd=()=>Math.random();
+function resize(){const r=c.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;c.width=Math.max(1,W*dpr);c.height=Math.max(1,H*dpr)}
+new ResizeObserver(resize).observe(c);resize();
+c.addEventListener('pointerdown',e=>{if(!hdd)return;drag=true;lx=e.clientX;ly=e.clientY;c.setPointerCapture(e.pointerId)});
+c.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-lx;vyaw=dx*.7;yaw+=dx*.012;tilt=cl(tilt+(e.clientY-ly)*.006,.35,1.35);lx=e.clientX;ly=e.clientY});
+c.addEventListener('pointerup',()=>drag=false);
+const FONT='Inter,Segoe UI,Arial';
+function tx(s,x,y,sz,col,al,wt){ctx.font=(wt||600)+' '+(sz||11)+'px '+FONT;ctx.textAlign=al||'left';ctx.fillStyle=col||'#17283d';ctx.fillText(s,x,y)}
+function wrap(s,x,y,mw){ctx.font='500 12px '+FONT;ctx.textAlign='left';ctx.fillStyle='#2c4560';let line='';s.split(' ').forEach(w=>{const t=line?line+' '+w:w;if(ctx.measureText(t).width>mw&&line){ctx.fillText(line,x,y);y+=16;line=w}else line=t});ctx.fillText(line,x,y)}
+function arrow(x1,y1,x2,y2,col,lw){const a=Math.atan2(y2-y1,x2-x1);ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=lw||2;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x2-8*Co(a-.4),y2-8*S(a-.4));ctx.lineTo(x2-8*Co(a+.4),y2-8*S(a+.4));ctx.fill()}
+function SP(o,tg,dt,k,c){o.av=(o.av||0)+((tg-o.a)*k-(o.av||0)*c)*dt;o.a+=o.av*dt}
+function mag(x,y,len,th,s,ang,dp){ctx.save();ctx.translate(x,y);const dr=sh=>{ctx.save();ctx.rotate(ang);ctx.fillStyle=s>0?'#4f7cf0':'#e35d5d';ctx.fillRect(-len/2,-th/2,len/2,th);ctx.fillStyle=s>0?'#e35d5d':'#4f7cf0';ctx.fillRect(0,-th/2,len/2,th);if(sh){ctx.fillStyle='rgba(10,25,50,'+sh+')';ctx.fillRect(-len/2,-th/2,len,th)}ctx.restore()};if(dp)for(let k=4;k>=1;k--){ctx.save();ctx.translate(dp*k/4,-dp*.6*k/4);dr(.38);ctx.restore()}dr(0);ctx.save();ctx.rotate(ang);ctx.strokeStyle='rgba(255,255,255,.6)';ctx.lineWidth=1;ctx.strokeRect(-len/2+.5,-th/2+.5,len-1,th-1);ctx.fillStyle='rgba(255,255,255,.18)';ctx.fillRect(-len/2,-th/2,len,th*.35);ctx.restore();ctx.restore()}
+function slab(x,y,w,h,a,b){ctx.save();ctx.shadowColor='rgba(25,50,85,.25)';ctx.shadowBlur=14;ctx.shadowOffsetY=6;const g=ctx.createLinearGradient(0,y,0,y+h);g.addColorStop(0,a);g.addColorStop(1,b);ctx.fillStyle=g;ctx.fillRect(x,y,w,h);ctx.restore();ctx.fillStyle='rgba(255,255,255,.5)';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+9,y-5);ctx.lineTo(x+w+9,y-5);ctx.lineTo(x+w,y);ctx.fill();ctx.fillStyle='rgba(255,255,255,.35)';ctx.fillRect(x,y,w,1.5)}
+function barr(key,sp){const n=Math.ceil(W/sp)+3;let b=st[key];if(!b||b.length<n)b=st[key]=Array.from({length:n},(_,i)=>{const s=rnd()<.5?1:-1;return{x:i*sp-sp,s,a:s>0?0:PI,av:0}});return b}
+function mv(b,sp,v,dt){const span=b.length*sp;b.forEach(o=>{o.x+=v*dt;if(o.x>W+sp){o.x-=span;o.s=rnd()<.5?1:-1;o.a=o.s>0?0:PI;o.av=0}SP(o,o.s>0?0:PI,dt,170,12)})}
+function panel(x,y,w,h){ctx.fillStyle='rgba(255,255,255,.88)';ctx.strokeStyle='#cbd9e8';ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(x,y,w,h,10);ctx.fill();ctx.stroke()}
+/* ===== model HDD (mengacu foto drive asli) ===== */
+const C=[.7,0],PV=[-.85,-.75],ARM=1.5,D=Math.hypot(C[0]-PV[0],C[1]-PV[1]),TH0=Math.atan2(C[1]-PV[1],C[0]-PV[0]);
+const armAng=s=>{const r=.3+.65*s;return TH0+Math.acos(cl((ARM*ARM+D*D-r*r)/(2*ARM*D),-1,1))};
+function layer(z,fn){ctx.save();ctx.translate(W/2,H*.57-z*u*S(tilt));ctx.scale(u,u*Co(tilt));ctx.rotate(ye);fn();ctx.restore()}
+function proj(x,y,z){const a=x*Co(ye)-y*S(ye),b=x*S(ye)+y*Co(ye);return[W/2+a*u,H*.57+b*u*Co(tilt)-z*u*S(tilt)]}
+const LB={platter:'Platter · media magnetik',spindle:'Spindle · motor BLDC',head:'R/W head · melayang nm',arm:'Actuator arm',vcm:'VCM · gaya Lorentz'};
+const HS=[{p:'spindle',t:'1 · SPINDLE',d:'Motor spindle memutar platter sekitar 7.200 RPM; bit yang tersimpan ikut bergerak melewati head.'},{p:'vcm',t:'2 · VCM',d:'Arus pada kumparan VCM di dalam medan magnet menghasilkan gaya Lorentz yang memutar actuator arm ke track tujuan.'},{p:'head',t:'3 · AIR BEARING',d:'Aliran udara dari platter mengangkat slider; head melayang hanya beberapa nanometer di atas media.'},{p:'platter',t:'4 · READ / WRITE',d:'Write head menulis bit dengan medan magnet; read sensor mendeteksi medan bit pada track yang lewat.'}];
+const ES=[{p:'vcm',t:'LORENTZ',d:'Gaya Lorentz menggerakkan arm sampai head tepat di atas track.'},{p:'head',t:'AMPÈRE',d:'Arus kumparan write head menghasilkan medan yang membalik bit di media.'},{p:'platter',t:'ANISOTROPI',d:'Anisotropi Ku menjaga penghalang energi KuV sehingga bit bertahan terhadap panas.'},{p:'head',t:'HAMR',d:'Laser dan NFT memanaskan titik kecil sehingga koersivitas turun dan bit bisa ditulis.'},{p:'head',t:'SPINTRONIK',d:'Sensor TMR membaca medan bit sebagai perubahan resistansi.'}];
+function hud(steps,idx){ctx.font='700 10px '+FONT;let x=12;steps.forEach((s,i)=>{const w=ctx.measureText(s.t).width+18;ctx.fillStyle=i===idx?'#245de8':'rgba(255,255,255,.88)';ctx.strokeStyle=i===idx?'#245de8':'#c9d7e6';ctx.beginPath();ctx.roundRect(x,12,w,22,11);ctx.fill();ctx.stroke();tx(s.t,x+9,27,10,i===idx?'#fff':'#52677f','left',700);x+=w+6});ctx.fillStyle='rgba(36,93,232,.45)';ctx.fillRect(12,40,(W-24)*((T%2.6)/2.6),2);wrap(steps[idx].d,12,60,W-24)}
+function model(hlp,hasHud){
+const th=armAng(seek),hd=[PV[0]+ARM*Co(th),PV[1]+ARM*S(th)],rh=.3+.65*seek;
+for(let i=0;i<=6;i++)layer(-.14+i*.023,()=>{ctx.fillStyle=i<6?`rgb(${26+i*4},${32+i*4},${40+i*4})`:'#2a313a';ctx.beginPath();ctx.roundRect(-1.9,-1.3,3.8,2.6,.14);ctx.fill()});
+layer(0,()=>{ctx.fillStyle='#222a33';ctx.beginPath();ctx.roundRect(-1.78,-1.18,3.56,2.36,.1);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.14)';ctx.lineWidth=.012;ctx.beginPath();ctx.roundRect(-1.9,-1.3,3.8,2.6,.14);ctx.stroke();
+[[-1.74,-1.14],[1.74,-1.14],[1.74,1.14],[-1.74,1.14],[.7,-1.14],[.7,1.14]].forEach(([x,y])=>{ctx.fillStyle='#c5ced8';ctx.beginPath();ctx.arc(x,y,.055,0,PI*2);ctx.fill();ctx.fillStyle='#55606b';ctx.fillRect(x-.03,y-.006,.06,.012)})});
+layer(.03,()=>{ctx.lineCap='butt';ctx.strokeStyle='#8a5d12';ctx.lineWidth=.13;ctx.beginPath();ctx.moveTo(-.95,-.45);ctx.bezierCurveTo(-1.55,-.35,-1.65,.2,-1.62,.9);ctx.stroke();ctx.strokeStyle='#e5a93a';ctx.lineWidth=.1;ctx.stroke();ctx.strokeStyle='#f4cd72';ctx.lineWidth=.04;ctx.stroke();ctx.fillStyle='#c9b25f';ctx.fillRect(-1.69,.9,.14,.22)});
+layer(.02,()=>{ctx.shadowColor='rgba(0,0,0,.55)';ctx.shadowBlur=22;ctx.fillStyle='#5f6b78';ctx.beginPath();ctx.arc(C[0],C[1],1,0,PI*2);ctx.fill()});
+layer(.04,()=>{ctx.fillStyle='#8a96a3';ctx.beginPath();ctx.arc(C[0],C[1],1,0,PI*2);ctx.fill()});
+layer(.06,()=>{ctx.translate(C[0],C[1]);
+const g=ctx.createRadialGradient(0,0,.3,0,0,1);g.addColorStop(0,'#d8cdc1');g.addColorStop(.7,'#c6b9ab');g.addColorStop(1,'#a99c8f');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,1,0,PI*2);ctx.fill();
+ctx.save();ctx.rotate(-ye);const cg=ctx.createConicGradient(.5,0,0);[[0,'#fff0'],[.08,'#ffffffa6'],[.16,'#fff0'],[.5,'#fff0'],[.58,'#ffffff70'],[.66,'#fff0'],[1,'#fff0']].forEach(([o,k])=>cg.addColorStop(o,k));ctx.fillStyle=cg;ctx.beginPath();ctx.arc(0,0,1,0,PI*2);ctx.fill();ctx.restore();
+ctx.save();ctx.rotate(spin);ctx.strokeStyle='rgba(255,255,255,.16)';ctx.lineWidth=.005;for(let r=.38;r<.99;r+=.05){ctx.beginPath();ctx.arc(0,0,r,0,PI*2);ctx.stroke()}
+ctx.strokeStyle='rgba(70,55,40,.09)';ctx.lineWidth=.014;for(let i=0;i<10;i++){const a=i*PI/5;ctx.beginPath();ctx.moveTo(Co(a)*.36,S(a)*.36);ctx.lineTo(Co(a)*.99,S(a)*.99);ctx.stroke()}
+ctx.strokeStyle='rgba(8,169,183,.22)';ctx.lineWidth=.058;ctx.beginPath();ctx.arc(0,0,rh,0,PI*2);ctx.stroke();
+const n=st.pat.length;for(let i=0;i<n;i++){const a=i*2*PI/n;ctx.strokeStyle=st.pat[i]?'#245de8':'#e0762a';ctx.lineWidth=.014;ctx.beginPath();ctx.moveTo(Co(a)*(rh-.022),S(a)*(rh-.022));ctx.lineTo(Co(a)*(rh+.022),S(a)*(rh+.022));ctx.stroke()}
+const hg=ctx.createRadialGradient(-.05,-.05,.02,0,0,.34);hg.addColorStop(0,'#f4f7fa');hg.addColorStop(1,'#7c8895');ctx.fillStyle=hg;ctx.beginPath();ctx.arc(0,0,.34,0,PI*2);ctx.fill();ctx.strokeStyle='#4d5864';ctx.lineWidth=.012;ctx.stroke();
+for(let i=0;i<6;i++){const a=i*PI/3;ctx.fillStyle='#aab5c0';ctx.beginPath();ctx.arc(Co(a)*.24,S(a)*.24,.038,0,PI*2);ctx.fill();ctx.fillStyle='#39424c';ctx.fillRect(Co(a)*.24-.025,S(a)*.24-.005,.05,.01)}
+ctx.fillStyle='#cfd8e0';ctx.beginPath();ctx.arc(0,0,.1,0,PI*2);ctx.fill();ctx.fillStyle='#46515c';ctx.beginPath();ctx.arc(0,0,.035,0,PI*2);ctx.fill();ctx.restore()});
+layer(.2,()=>{ctx.translate(PV[0],PV[1]);ctx.rotate(th+PI);const g=ctx.createLinearGradient(.2,0,.85,0);g.addColorStop(0,'#e0954b');g.addColorStop(1,'#8a4a1d');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,.85,-.55,.55);ctx.arc(0,0,.18,.55,-.55,true);ctx.closePath();ctx.fill();ctx.strokeStyle='rgba(70,30,8,.55)';ctx.lineWidth=.012;for(let r=.28;r<.82;r+=.06){ctx.beginPath();ctx.arc(0,0,r,-.5,.5);ctx.stroke()}});
+layer(.25,()=>{ctx.translate(PV[0],PV[1]);ctx.rotate(th);const g=ctx.createLinearGradient(0,-.08,0,.08);g.addColorStop(0,'#f1f5f9');g.addColorStop(.5,'#9aa8b6');g.addColorStop(1,'#dbe3ea');ctx.shadowColor='rgba(0,0,0,.5)';ctx.shadowBlur=10;ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(-.3,-.07);ctx.lineTo(0,-.085);ctx.lineTo(ARM-.1,-.036);ctx.lineTo(ARM,-.02);ctx.lineTo(ARM,.02);ctx.lineTo(ARM-.1,.036);ctx.lineTo(0,.085);ctx.lineTo(-.3,.07);ctx.closePath();ctx.fill();ctx.shadowColor='transparent';
+ctx.fillStyle='#39434e';[[.33,.095],[.6,.075],[.86,.055]].forEach(([x,rx])=>{ctx.beginPath();ctx.ellipse(x,0,rx,.022,0,0,PI*2);ctx.fill()});ctx.fillStyle='#1c2229';ctx.fillRect(ARM-.05,-.024,.07,.048)});
+layer(.32,()=>{ctx.translate(PV[0],PV[1]);ctx.rotate(TH0+PI);ctx.strokeStyle='#9fb0c1';ctx.lineWidth=.02;ctx.fillStyle='rgba(224,93,93,.3)';ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,.8,-.8,0);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='rgba(79,124,240,.3)';ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,.8,0,.8);ctx.closePath();ctx.fill();ctx.stroke()});
+layer(.36,()=>{const g=ctx.createRadialGradient(PV[0]-.03,PV[1]-.03,.01,PV[0],PV[1],.14);g.addColorStop(0,'#fff');g.addColorStop(1,'#7b8794');ctx.fillStyle=g;ctx.beginPath();ctx.arc(PV[0],PV[1],.14,0,PI*2);ctx.fill();ctx.strokeStyle='#4d5864';ctx.lineWidth=.012;ctx.stroke();ctx.fillStyle='#46515c';ctx.beginPath();ctx.arc(PV[0],PV[1],.05,0,PI*2);ctx.fill()});
+const hp=proj(hd[0],hd[1],.16),pu=.5+.5*S(T*6);ctx.fillStyle='rgba(255,198,109,'+(.3+.25*pu)+')';ctx.beginPath();ctx.arc(hp[0],hp[1],6+3*pu,0,PI*2);ctx.fill();
+const cp=[PV[0]+.55*Co(th+PI),PV[1]+.55*S(th+PI)];
+const P={platter:proj(C[0]+.62,C[1]-.62,.06),spindle:proj(C[0],C[1],.1),head:hp,arm:proj(PV[0]+.7*Co(th),PV[1]+.7*S(th),.25),vcm:proj(cp[0],cp[1],.3)};
+const q=P[hlp]||P.platter,pr=18+4*S(T*5);ctx.fillStyle='rgba(36,93,232,.14)';ctx.strokeStyle='#245de8';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(q[0],q[1],pr,0,PI*2);ctx.fill();ctx.stroke();
+const lb=LB[hlp];ctx.font='700 11px '+FONT;const tw=ctx.measureText(lb).width+16,lxp=cl(q[0]+30,8,W-tw-8),lyp=cl(q[1]-44,hasHud?100:20,H-44);
+ctx.strokeStyle='#245de8';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(q[0]+pr*.7,q[1]-pr*.7);ctx.lineTo(lxp+10,lyp+11);ctx.stroke();ctx.fillStyle='#245de8';ctx.beginPath();ctx.roundRect(lxp,lyp,tw,22,6);ctx.fill();tx(lb,lxp+8,lyp+15,11,'#fff','left',700)}
+function fHDD(dt){const steps=kind==='hdd'?HS:kind==='end'?ES:null;let hlp=window.hlPart||'platter',idx=-1;
+if(steps){idx=Math.max(0,Math.floor(T/2.6))%steps.length;hlp=steps[idx].p;if(idx!==stepIdx){stepIdx=idx;if((kind==='hdd'&&idx===1)||(kind==='end'&&idx===0))seekT=seek<.5?.7+rnd()*.25:.12+rnd()*.25}}
+else{seekW-=dt;if(seekW<=0){seekW=3+rnd()*2;seekT=.1+rnd()*.85}}
+spinV+=(5.5-spinV)*ez(dt,.4);spin+=spinV*dt;seekV+=((seekT-seek)*38-seekV*9.5)*dt;seek=cl(seek+seekV*dt,.02,1);
+if(!drag){yaw+=vyaw*dt;vyaw*=Math.pow(.04,dt)}ye=yaw+S(T*.3)*.1;u=Math.min(W/4.3,H*.96/(2.7*Co(tilt)+.6));
+model(hlp,!!steps);if(steps)hud(steps,idx)}
+/* ===== slide 5 · Ampère: write head ===== */
+function fCoil(dt){const I=val('current'),N=val('turns'),g=val('gap'),hc=val('hc'),Hf=I*N/Math.sqrt(g/80),r0=Hf/hc,gp=12+g*.2,cx=W/2,top=H*.1,yp=H*.5,pol=S(T*.9)>=0?1:-1;
+if(!st.q)st.q={r:r0,rv:0,p:pol,pv:0,ph:0,dp:0};const q=st.q;q.rv+=((r0-q.r)*70-q.rv*7)*dt;q.r+=q.rv*dt;q.pv+=((pol-q.p)*60-q.pv*10)*dt;q.p+=q.pv*dt;q.ph+=q.p*45*dt;q.dp+=q.p*I*.8*dt;
+const r=Math.max(0,q.r),xa=cx-gp/2-45,xb=cx+gp/2+18,hb=S(T*9)*.4;
+slab(0,yp+12,W,24,'#d3deea','#b6c7d9');slab(0,yp+36,W,16,'#9aabbd','#7c8fa4');tx('Media (PMR)',10,yp+28,10,'#35506b');tx('Soft underlayer',10,yp+48,10,'#fff');
+const sp=40,b=barr('c',sp);mv(b,sp,36,dt);b.forEach(o=>{if(r0>=1&&Math.abs(o.x-xb)<22){o.s=pol;ctx.fillStyle='rgba(255,198,60,'+(.35+.15*S(T*12))+')';ctx.beginPath();ctx.arc(o.x,yp+24,17,0,PI*2);ctx.fill()}mag(o.x,yp+24,24,16,1,-PI/2+o.a,7)});
+ctx.fillStyle='rgba(25,50,85,.22)';ctx.beginPath();ctx.ellipse((xa+xb)/2,yp+13,78,4,0,0,PI*2);ctx.fill();
+ctx.save();ctx.translate(0,hb);ctx.strokeStyle='#6f8399';ctx.lineWidth=1.2;
+const mg=(x,y,w,h)=>{const gg=ctx.createLinearGradient(x,y,x+w,y);gg.addColorStop(0,'#cfdae5');gg.addColorStop(.5,'#8fa3b8');gg.addColorStop(1,'#b5c3d1');ctx.fillStyle=gg;ctx.beginPath();ctx.roundRect(x,y,w,h,3);ctx.fill();ctx.stroke()};
+mg(cx-gp/2-90,top+30,90,yp-top-30);mg(cx+gp/2,top+30,36,yp-top-30);mg(cx-gp/2-90,top,gp+126,30);
+const n=cl(Math.round(3+N/8),3,13),xs=cx-gp/2-80,len=gp+106;for(let k=0;k<n;k++){const x=xs+(k+.5)*len/n;ctx.strokeStyle='#8a4a1d';ctx.lineWidth=5;ctx.beginPath();ctx.ellipse(x,top+15,5,21,0,0,PI*2);ctx.stroke();ctx.strokeStyle='#e0954b';ctx.lineWidth=3;ctx.stroke();ctx.strokeStyle='rgba(255,240,200,.6)';ctx.lineWidth=1;ctx.beginPath();ctx.ellipse(x,top+15,4,19,0,PI*1.1,PI*1.6);ctx.stroke()}
+ctx.shadowColor='#ffb62e';ctx.shadowBlur=8;const sg=Math.sign(q.p)||1;for(let k=0;k<10;k++){const o=(((k*len/10+q.dp)%len)+len)%len;for(let j=0;j<3;j++){ctx.fillStyle='rgba(255,211,106,'+(.95-.3*j)+')';ctx.beginPath();ctx.arc(xs+o-j*4*sg,top-7,2.6-j*.5,0,PI*2);ctx.fill();ctx.beginPath();ctx.arc(xs+len-o+j*4*sg,top+37,2.6-j*.5,0,PI*2);ctx.fill()}}ctx.shadowBlur=0;
+ctx.setLineDash([6,6]);ctx.lineDashOffset=-q.ph;ctx.strokeStyle='rgba(8,169,183,'+(.25+.6*Math.min(1,r))+')';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(xa,yp-2);ctx.lineTo(xa,top+15);ctx.lineTo(xb,top+15);ctx.lineTo(xb,yp-2);ctx.ellipse((xa+xb)/2,yp-2,(xb-xa)/2,16,0,0,PI);ctx.stroke();
+for(let i=1;i<=Math.ceil(Math.min(r,1.6)*3);i++){ctx.strokeStyle='rgba(8,169,183,'+(.5/i)+')';ctx.beginPath();ctx.ellipse((xa+xb)/2,yp-2,(xb-xa)/2+i*9+S(T*2+i)*1.5,16+i*11,0,0,PI);ctx.stroke()}ctx.setLineDash([]);ctx.restore();
+tx('H = '+Hf.toFixed(0)+(r0>=1?'  ≥  ':'  <  ')+'Hc = '+hc,12,H-34,13,r0>=1?'#119b75':'#c9741a','left',800);tx(r0>=1?'Medan melampaui Hc: bit berputar mengikuti polaritas arus.':'Medan di bawah Hc: bit tidak berubah.',12,H-16,11,'#35506b');tx('Arus '+(pol>0?'+I':'−I'),W-12,22,12,'#b5651d','right',800)}
+/* ===== slide 6 · LMR vs PMR ===== */
+function fOri(dt){const pm=window.orientMode==='pmr'?1:0;if(!st.o)st.o={p:pm,v:0,ph:0};const o=st.o;o.v+=((pm-o.p)*55-o.v*7.5)*dt;o.p+=o.v*dt;o.ph+=40*dt;const p=o.p,pc=cl(p,0,1),cx=W/2,cy=H*.5,n=7,sp=Math.min(62,(W-70)/n),ang=-p*PI/2,len=46-18*pc;
+ctx.globalAlpha=pc;slab(8,cy+40,W-16,22,'#9aabbd','#7c8fa4');ctx.globalAlpha=1;if(pc>.05){ctx.globalAlpha=pc;tx('Soft Magnetic Underlayer (jalur balik fluks)',16,cy+55,10,'#fff');ctx.globalAlpha=1}
+slab(8,cy-17,W-16,34,'#d3deea','#b6c7d9');const pl=[],by=i=>S(T*2+i*.9)*1.5;
+for(let i=0;i<n;i++){const x=cx+(i-3)*sp,s=i%2?-1:1,vx=Co(ang)*len/2*s,vy=S(ang)*len/2*s;pl.push({x:x+vx,y:cy+by(i)+vy,n:true},{x:x-vx,y:cy+by(i)-vy,n:false})}
+ctx.lineWidth=1.4;ctx.setLineDash([5,5]);ctx.lineDashOffset=-o.ph;
+pl.filter(a=>a.n).forEach(a=>pl.filter(b=>!b.n).forEach(b=>{const d=Math.hypot(a.x-b.x,a.y-b.y),sa=a.y<cy-3?-1:a.y>cy+3?1:-1,sb=b.y<cy-3?-1:b.y>cy+3?1:-1;if(sa!==sb||d>sp*2.1||d<4)return;ctx.strokeStyle='rgba(8,169,183,'+.65*(1-d/(sp*2.1))+')';ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.quadraticCurveTo((a.x+b.x)/2,(a.y+b.y)/2+sa*(d*.55+8+S(T*2+a.x)*2),b.x,b.y);ctx.stroke()}));ctx.setLineDash([]);
+for(let i=0;i<n-1;i+=2){const gx=cx+(i-3)*sp+sp/2,gl=ctx.createRadialGradient(gx,cy,1,gx,cy,24);gl.addColorStop(0,'rgba(255,90,50,'+(.55*(1-pc)*(.8+.2*S(T*6+i)))+')');gl.addColorStop(1,'rgba(255,90,50,0)');ctx.fillStyle=gl;ctx.beginPath();ctx.arc(gx,cy,24,0,PI*2);ctx.fill()}
+for(let i=0;i<n;i++){const x=cx+(i-3)*sp,s=i%2?-1:1;mag(x,cy+by(i),len,16,s,ang,6);const vx=Co(ang)*len*.28*s,vy=S(ang)*len*.28*s;tx('N',x+vx,cy+by(i)+vy+3,9,'#fff','center',800);tx('S',x-vx,cy+by(i)-vy+3,9,'#fff','center',800)}
+if(pc<.5)tx('medan demagnetisasi antarbit (kutub sejenis berhadapan)',cx,cy+82,12,'#b5651d','center',700);else tx('fluks keluar dari bit, kembali lewat SUL',cx,cy+90,12,'#087f9b','center',700)}
+/* ===== slide 8 · stabilitas termal ===== */
+function fGrain(dt){const d=val('diam'),ku=val('ku'),tk=val('temp'),V=PI/6*Math.pow(d*1e-9,3),dl=ku*1e6*V/(1.380649e-23*tk);if(st.dl===undefined)st.dl=dl;st.dl+=(dl-st.dl)*ez(dt,.01);const D=st.dl,amp=Math.min(.9,2.4/Math.sqrt(Math.max(D,1))),rate=Math.min(5,Math.exp((44-D)/4)),ok=D>=60;
+if(!st.g)st.g=Array.from({length:15},()=>({s:1,a:0,av:0,fl:0}));const gx=W*.34,gy=H*.5,sx=Math.min(64,W*.11),r=8+d*2.1;let k=0;
+for(let j=0;j<3;j++)for(let i=0;i<5;i++,k++){const o=st.g[k];if(rnd()<rate*dt){o.s*=-1;o.fl=1}o.fl=Math.max(0,o.fl-dt*2.2);SP(o,o.s>0?0:PI,dt,130,9);
+const x=gx+(i-2)*sx+(j-1)*16+S(T*9+k*1.9)*amp*1.3,y=gy+(j-1)*50-8+S(T*11+k)*amp*.8;
+ctx.fillStyle='rgba(25,50,85,.18)';ctx.beginPath();ctx.ellipse(x+7,y+34,r*1.1,r*.42,0,0,PI*2);ctx.fill();
+const bg=ctx.createLinearGradient(x-r,0,x+r,0);bg.addColorStop(0,ok?'#2c5f9e':'#b86f27');bg.addColorStop(.4,ok?'#6fa6e0':'#f0b068');bg.addColorStop(1,ok?'#244d80':'#8a4f18');ctx.fillStyle=bg;ctx.fillRect(x-r,y,r*2,28);ctx.beginPath();ctx.ellipse(x,y+28,r,r*.4,0,0,PI*2);ctx.fill();
+const tg=ctx.createRadialGradient(x-r*.3,y-r*.15,1,x,y,r);tg.addColorStop(0,ok?'#a9d2f5':'#ffd9a6');tg.addColorStop(1,ok?'#3f78b8':'#d98a3c');ctx.fillStyle=tg;ctx.beginPath();ctx.ellipse(x,y,r,r*.4,0,0,PI*2);ctx.fill();
+if(o.fl>0){const e=1+(1-o.fl)*.8;ctx.strokeStyle='rgba(255,150,40,'+o.fl+')';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y,r*e,r*.4*e,0,0,PI*2);ctx.stroke()}
+const aj=o.a+S(T*7+k*2.3)*amp*.6+S(T*13+k)*amp*.4;arrow(x,y,x+S(aj)*30,y-Co(aj)*30,o.s>0?'#245de8':'#e0762a',3)}
+const x0=W-156,y0=16,w=140,h=88;panel(x0,y0,w,h);tx('Penghalang energi ΔE = KuV',x0+8,y0+15,10,'#35506b','left',700);const yb=y0+h-14,hh=Math.min(46,D*.75);ctx.strokeStyle='#245de8';ctx.lineWidth=2;ctx.beginPath();for(let a=0;a<=PI;a+=.05){const xx=x0+14+a/PI*(w-28),yy=yb-hh*S(a)*S(a);a?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy)}ctx.stroke();
+const g0=st.g[0],bp=cl(g0.a+S(T*7)*amp*.6,0,PI),bx=x0+14+bp/PI*(w-28),by=yb-hh*S(bp)**2;ctx.fillStyle=g0.s>0?'#245de8':'#e0762a';ctx.beginPath();ctx.arc(bx,by-5,5,0,PI*2);ctx.fill();
+tx('Δ = '+D.toFixed(0)+(ok?'  · stabil':'  · berisiko'),12,H-16,14,ok?'#119b75':'#c9741a','left',800);tx(ok?'Penghalang tinggi: arah magnetisasi bertahan.':'Energi termal cukup untuk membalik arah magnetisasi.',12,H-36,11,'#35506b')}
+/* ===== slide 9 · HAMR ===== */
+function fHamr(dt){const stg=window.hamrIndex||0,Tt=[25,250,430,25][stg],TC=450,HC0=50,HW=15;
+if(st.Tc===undefined)st.Tc=25;st.Tc+=(Tt-st.Tc)*ez(dt,Tt<st.Tc?.004:.03);const Tp=st.Tc,las=cl((Tp-25)/405,0,1),fl=las*(.92+.08*S(T*17)),cx=W*.5,ym=H*.64,hb=S(T*8)*.5,yb=ym-14+hb,wx=cx+8,nx=wx-14,pol=S(T*.8)>=0?1:-1;
+const prof=x=>{const dx=x-wx;return Math.exp(-Math.pow(dx/(dx>0?40:26),2))},Tx=x=>25+(Tp-25)*prof(x),Hc=t=>{const k=t+273.15,K=TC+273.15;return HC0*Math.sqrt(Math.max(0,1-k/K))/Math.sqrt(1-298.15/K)};
+const el=document.getElementById('hamrTemp');if(el)el.textContent=Math.round(Tp)+'°C';
+slab(0,ym,W,26,'#d3deea','#b6c7d9');
+const hg=ctx.createRadialGradient(0,0,2,0,0,50);hg.addColorStop(0,'rgba(255,60,20,'+.9*las+')');hg.addColorStop(.5,'rgba(255,110,40,'+.4*las+')');hg.addColorStop(1,'rgba(255,140,60,0)');ctx.save();ctx.translate(wx+8,ym+3);ctx.scale(1.7,.5);ctx.fillStyle=hg;ctx.beginPath();ctx.arc(0,0,50,0,PI*2);ctx.fill();ctx.restore();
+const sp=40,b=barr('h',sp);mv(b,sp,46,dt);let wr=false;b.forEach(o=>{const Tb=Tx(o.x);if(Math.abs(o.x-wx)<14&&Hc(Tb)<HW){o.s=pol;wr=true}mag(o.x,ym+13,24,16,1,-PI/2+o.a,7);if(Tb>60){ctx.fillStyle='rgba(255,100,40,'+(Tb-25)/430*.55+')';ctx.fillRect(o.x-9,ym+1,18,24)}});
+ctx.fillStyle='rgba(25,50,85,.2)';ctx.beginPath();ctx.ellipse(cx,ym+2,88,3.5,0,0,PI*2);ctx.fill();
+ctx.save();ctx.translate(0,hb);ctx.fillStyle='rgba(160,175,190,.32)';ctx.strokeStyle='#8499ae';ctx.lineWidth=1.2;ctx.beginPath();ctx.roundRect(cx-92,ym-124,170,110,8);ctx.fill();ctx.stroke();
+ctx.fillStyle='#3b8f5e';ctx.beginPath();ctx.roundRect(cx-84,ym-116,44,16,3);ctx.fill();tx('Laser',cx-62,ym-104,10,'#fff','center',700);
+const lx0=cx-50,ly0=ym-100,lx1=nx,ly1=ym-20;ctx.strokeStyle='rgba(245,196,83,'+(.25+.75*fl)+')';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(lx0,ly0);ctx.lineTo(lx1,ly1);ctx.stroke();
+if(las>.02){ctx.shadowColor='#ffb62e';ctx.shadowBlur=12*las;for(let k=0;k<5;k++){const f=(T*.9+k/5)%1;for(let j=0;j<3;j++){const ff=Math.max(0,f-j*.03);ctx.fillStyle='rgba(255,243,196,'+(.9-.3*j)+')';ctx.beginPath();ctx.arc(lx0+(lx1-lx0)*ff,ly0+(ly1-ly0)*ff,2.6-j*.6,0,PI*2);ctx.fill()}}ctx.shadowBlur=0}
+const pg=ctx.createLinearGradient(wx-4,0,wx+20,0);pg.addColorStop(0,'#d3dde7');pg.addColorStop(1,'#8fa3b8');ctx.fillStyle=pg;ctx.beginPath();ctx.roundRect(wx-4,ym-84,24,70,3);ctx.fill();ctx.stroke();tx('Write pole',wx+8,ym-90,10,'#35506b','center',700);
+ctx.fillStyle='#ffc66d';ctx.strokeStyle='#8a5d12';ctx.beginPath();ctx.moveTo(nx-7,ym-22);ctx.lineTo(nx+7,ym-22);ctx.lineTo(nx,ym-14);ctx.closePath();ctx.fill();ctx.stroke();tx('NFT',nx-12,ym-14,10,'#8a5d12','right',700);
+for(let k=-1;k<=1;k++){const a=.5+.35*S(T*6+k);arrow(wx+8+k*8,ym-12,wx+8+k*8,ym-2,'rgba(36,93,232,'+a+')',1.6)}ctx.restore();
+const hcv=Hc(Tp),ok=hcv<HW;panel(12,12,186,84);tx('Koersivitas Hc(T) di bawah pole',20,28,10,'#35506b','left',700);ctx.fillStyle='#dbe5ef';ctx.fillRect(20,36,170,8);ctx.fillStyle=ok?'#119b75':'#e0762a';ctx.fillRect(20,36,170*hcv/HC0,8);ctx.fillStyle='#17283d';ctx.fillRect(20+170*HW/HC0-1,32,2,16);
+tx('T = '+Tp.toFixed(0)+'°C   ·   Hc = '+hcv.toFixed(1)+' kOe',20,60,10,'#17283d','left',700);tx('H tulis '+HW+' kOe '+(ok?'> Hc: bit dibalik':'< Hc: bit terkunci'),20,76,10,ok?'#119b75':'#c9741a','left',800);tx('Curie ≈ '+TC+'°C',20,90,9,'#52677f','left',600)}
+/* ===== slide 10 · sensor MR ===== */
+function fSensor(dt){const type=document.getElementById('sensorSelect').value,cx=W*.4,ym=H*.76,sp=46,b=barr('s',sp);mv(b,sp,38,dt);let bz=0;b.forEach(o=>bz+=o.s*Math.exp(-Math.pow((o.x-cx)/26,2)));bz=cl(bz,-1,1);
+if(!st.f)st.f={a:bz,v:0};st.f.v+=((bz-st.f.a)*90-st.f.v*8)*dt;st.f.a+=st.f.v*dt;const fa=cl(st.f.a,-1.15,1.15),phi=(1-fa)/2*PI,Rn=(1-Co(phi))/2;
+slab(0,ym,W,26,'#d3deea','#b6c7d9');b.forEach(o=>mag(o.x,ym+13,24,16,1,-PI/2+o.a,7));arrow(cx,ym-3,cx,ym-3-Math.abs(fa)*28-3,fa>0?'#e35d5d':'#4f7cf0',2.5);
+const w=170,x0=cx-w/2;let y=H*.1;const L=(h,c1,c2,t)=>{h*=1.5;slab(x0,y,w,h,c1,c2);if(t)tx(t,x0+w+14,y+h/2+4,10,'#35506b');y+=h;return y-h};
+if(!st.e)st.e=Array.from({length:12},(_,i)=>({u:i/12,d:1,x:x0+10+(i%6)*26,p:rnd()}));
+let name='';
+if(type==='tmr'){name='TMR · penghalang MgO';L(8,'#aab6c3','#8d9aa8','kontak');const yf=L(18,'#7aa2f5','#4f7cf0','free layer');L(8,'#fafcff','#dce6f0','MgO (isolator)');const yp=L(18,'#f0a45e','#e0762a','pinned layer');L(10,'#9fb0c1','#8aa0b5','AFM');L(8,'#aab6c3','#8d9aa8','kontak');
+arrow(cx-40,yf+13,cx+Co(phi)*40,yf+13,'#17283d',3);arrow(cx-40,yp+13,cx+40,yp+13,'#17283d',3);
+const pt=.12+.88*(1+Co(phi))/2,top=H*.1+8,bot=y-8;st.e.forEach(e=>{e.u+=e.d*dt*.45;if(e.u>1){e.u=0;e.d=1}if(e.d>0&&e.u>.52&&e.u<.56&&!e.c){e.c=1;if(rnd()>pt)e.d=-1}if(e.u<.5)e.c=0;if(e.u<0){e.u=0;e.d=1;e.c=0}ctx.fillStyle=e.d>0?'#087f9b':'#c9741a';for(let j=0;j<4;j++){ctx.globalAlpha=1/(1+j*1.6);ctx.beginPath();ctx.arc(e.x,bot-(bot-top)*(e.u-e.d*.025*j),3-j*.5,0,PI*2);ctx.fill()}ctx.globalAlpha=1})}
+else if(type==='gmr'){name='GMR · spacer Cu';L(8,'#aab6c3','#8d9aa8','kontak');const yf=L(18,'#7aa2f5','#4f7cf0','free layer');const ys=L(8,'#e0a060','#b87333','Cu (spacer)');const yp=L(18,'#f0a45e','#e0762a','pinned layer');L(10,'#9fb0c1','#8aa0b5','AFM');
+arrow(cx-40,yf+13,cx+Co(phi)*40,yf+13,'#17283d',3);arrow(cx-40,yp+13,cx+40,yp+13,'#17283d',3);
+st.e.forEach(e=>{e.u=(e.u+dt*.35*(1-.6*Rn))%1;const sc=S(e.u*40+e.p*9)*(Rn*13);for(let j=0;j<4;j++){ctx.globalAlpha=1/(1+j*1.6);ctx.fillStyle='#087f9b';ctx.beginPath();ctx.arc(x0+Math.max(0,e.u-j*.02)*w,ys+6+sc,3-j*.5,0,PI*2);ctx.fill()}ctx.globalAlpha=1});tx('hamburan elektron ↑ saat antiparalel',x0+w/2,y+18,10,'#b5651d','center',700)}
+else{name='AMR · Permalloy';const ya=y+20;slab(x0,ya,w,34,'#8aa8e0','#6b8fd6');const m=fa*PI/4;arrow(cx-Co(m)*32,ya+17+S(m)*32,cx+Co(m)*32,ya+17-S(m)*32,'#17283d',3);st.e.forEach(e=>{e.u=(e.u+dt*.4)%1;ctx.fillStyle='#087f9b';ctx.beginPath();ctx.arc(x0+e.u*w,ya+6+(e.p*22),2.6,0,PI*2);ctx.fill()});tx('R ∝ cos²θ antara arus dan M',x0+w/2,ya+54,10,'#35506b','center',700)}
+tx(name,12,22,13,'#17283d','left',800);const R=type==='tmr'?Rn:type==='gmr'?Rn*.25:S(fa*PI/4)**2*.32;
+(st.h=st.h||[]).push(R);if(st.h.length>110)st.h.shift();const px=W-170,py=16,pw=156,ph=96;panel(px,py,pw,ph);tx('Sinyal resistansi R(t)',px+8,py+15,10,'#35506b','left',700);ctx.strokeStyle='#087f9b';ctx.lineWidth=2;ctx.beginPath();st.h.forEach((v,i)=>{const xx=px+8+i/110*(pw-16),yy=py+ph-14-v*(ph-44);i?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy)});ctx.stroke();tx('MR ≈ '+(type==='tmr'?'200–604%':type==='gmr'?'10–20%':'2–4%'),px+8,py+ph-3,10,'#b5651d','left',800)}
+/* ===== slide 11 · Wallace ===== */
+function fWall(dt){const d=val('fly'),l=val('wave');if(st.d===undefined){st.d=d;st.l=l}st.d+=(d-st.d)*ez(dt,.01);st.l+=(l-st.l)*ez(dt,.01);const A=Math.exp(-2*PI*st.d/st.l),lp=st.l*2,fp=8+st.d*5,ym=H*.66,cx=W*.4;st.sh=(st.sh||0)+50*dt;const sh=st.sh,q=Math.floor(sh/(lp/2)),fr=sh-q*lp/2;
+slab(0,ym,W,30,'#d3deea','#b6c7d9');
+const bob=S(T*11)*.6,hy=ym-fp-34+bob;ctx.fillStyle='rgba(25,50,85,'+(.32*Math.max(.1,1-fp/70))+')';ctx.beginPath();ctx.ellipse(cx,ym+2,86,2.5+fp*.12,0,0,PI*2);ctx.fill();
+for(let k=-1;k<W/(lp/2)+2;k++){const x=k*lp/2+fr,s=(((k-q)%2)+2)%2?1:-1;mag(x+lp/4,ym+15,30,Math.max(4,lp/2-2),s,-PI/2,5)}
+ctx.lineWidth=2;for(let k=-1;k<W/(lp/2)+2;k++){const x=k*lp/2+fr+S(T*3+k)*.6;const g=ctx.createLinearGradient(0,ym,0,ym-fp);g.addColorStop(0,'rgba(8,169,183,.85)');g.addColorStop(1,'rgba(8,169,183,'+(.85*A)+')');ctx.strokeStyle=g;ctx.beginPath();ctx.moveTo(x,ym);ctx.lineTo(x,ym-fp);ctx.stroke()}
+ctx.save();ctx.translate(cx,hy+17);ctx.rotate(S(T*5)*.012);const hg=ctx.createLinearGradient(0,-17,0,17);hg.addColorStop(0,'#e3eaf1');hg.addColorStop(1,'#8c9bab');ctx.shadowColor='rgba(25,50,85,.3)';ctx.shadowBlur=14;ctx.shadowOffsetY=8;ctx.fillStyle=hg;ctx.beginPath();ctx.roundRect(-80,-17,160,34,5);ctx.fill();ctx.shadowColor='transparent';ctx.fillStyle='#6f8399';ctx.fillRect(-80,13,50,4);ctx.fillRect(30,13,50,4);ctx.fillStyle='#08a9b7';ctx.fillRect(-9,9,18,8);ctx.restore();tx('slider + sensor',cx,hy+17,10,'#35506b','center',700);
+const pu=.7+.3*S(T*4);ctx.globalAlpha=pu;arrow(cx+98,ym-fp,cx+98,ym-2,'#b5651d',1.6);arrow(cx+98,ym-2,cx+98,ym-fp,'#b5651d',1.6);ctx.globalAlpha=1;tx('d = '+st.d.toFixed(1)+' nm',cx+106,ym-fp/2+4,12,'#b5651d','left',800);
+const px=W-190,py=14,pw=176,ph=82;panel(px,py,pw,ph);tx('Sinyal baca',px+8,py+15,10,'#35506b','left',700);ctx.strokeStyle='rgba(8,169,183,.3)';ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(px+8,py+55);ctx.lineTo(px+pw-8,py+55);ctx.stroke();ctx.setLineDash([]);ctx.strokeStyle='#087f9b';ctx.lineWidth=2.2;ctx.beginPath();for(let i=0;i<=100;i++){const xx=px+8+i/100*(pw-16),yy=py+55-26*A*S(i*.2-T*8);i?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy)}ctx.stroke();
+tx('Amplitudo = '+(A*100).toFixed(1)+'%  ('+(-54.6*st.d/st.l).toFixed(1)+' dB)',12,H-16,13,A>.5?'#119b75':'#c9741a','left',800);tx('λ = '+st.l.toFixed(0)+' nm · skala gambar tidak proporsional',12,H-36,10,'#35506b')}
+/* ===== slide 12 · VCM ===== */
+function fVcm(dt){const I=val('vcmI'),Ln=val('vcmL'),B=val('vcmB'),ph=[[.6,1,'AKSELERASI · +I'],[.3,0,'COAST · I = 0'],[.6,-1,'DESELERASI · −I'],[.9,0,'SETTLE · servo lock']];st.t=(st.t||0)+dt;const tot=2.4;let tt=st.t%tot,sg=0,lab='';for(const p of ph){if(tt<p[0]){sg=p[1];lab=p[2];break}tt-=p[0]}
+const dir=Math.floor(st.t/tot)%2?-1:1,Ic=I*sg*dir,F=I*Ln*B;if(st.th===undefined){st.th=-.3;st.om=0}st.om+=58*Ic*Ln*B*dt;if(lab[0]==='S')st.om*=Math.pow(.01,dt);st.th+=st.om*dt;if(Math.abs(st.th)>.45){st.th=Math.sign(st.th)*.45;st.om=0}
+const P=[W*.34,H*.58],A0=-.2,A=A0+st.th,Lr=W*.4,PC=[W*.88,H*.48],R=H*.56;
+const pg=ctx.createRadialGradient(PC[0],PC[1],R*.2,PC[0],PC[1],R);pg.addColorStop(0,'#d8cdc1');pg.addColorStop(1,'#a99c8f');ctx.fillStyle=pg;ctx.beginPath();ctx.arc(PC[0],PC[1],R,0,PI*2);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.2)';ctx.lineWidth=1;for(let r=R*.4;r<R;r+=9){ctx.beginPath();ctx.arc(PC[0],PC[1],r,0,PI*2);ctx.stroke()}
+const tip=[P[0]+Lr*Co(A),P[1]+Lr*S(A)],tr=Math.hypot(tip[0]-PC[0],tip[1]-PC[1]);ctx.strokeStyle='rgba(8,169,183,.55)';ctx.lineWidth=5;ctx.beginPath();ctx.arc(PC[0],PC[1],tr,0,PI*2);ctx.stroke();
+ctx.save();ctx.translate(P[0],P[1]);ctx.rotate(A+PI);let g=ctx.createLinearGradient(20,0,86,0);g.addColorStop(0,'#e0954b');g.addColorStop(1,'#8a4a1d');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,86,-.55,.55);ctx.arc(0,0,20,.55,-.55,true);ctx.closePath();ctx.fill();ctx.strokeStyle='rgba(70,30,8,.55)';ctx.lineWidth=1.2;for(let r=30;r<84;r+=6){ctx.beginPath();ctx.arc(0,0,r,-.5,.5);ctx.stroke()}ctx.restore();
+ctx.save();ctx.translate(P[0],P[1]);ctx.rotate(A);g=ctx.createLinearGradient(0,-12,0,12);g.addColorStop(0,'#f1f5f9');g.addColorStop(.5,'#9aa8b6');g.addColorStop(1,'#dbe3ea');ctx.shadowColor='rgba(25,50,85,.4)';ctx.shadowBlur=12;ctx.shadowOffsetY=8;ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(-30,-9);ctx.lineTo(0,-12);ctx.lineTo(Lr-12,-5);ctx.lineTo(Lr,-3);ctx.lineTo(Lr,3);ctx.lineTo(Lr-12,5);ctx.lineTo(0,12);ctx.lineTo(-30,9);ctx.closePath();ctx.fill();ctx.restore();ctx.fillStyle='#1c2229';ctx.beginPath();ctx.arc(tip[0],tip[1],4,0,PI*2);ctx.fill();
+ctx.save();ctx.translate(P[0],P[1]);ctx.rotate(A0+PI);ctx.strokeStyle='#8fa2b5';ctx.lineWidth=1.5;ctx.fillStyle='rgba(224,93,93,.28)';ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,112,-.85,0);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='rgba(79,124,240,.28)';ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,112,0,.85);ctx.closePath();ctx.fill();ctx.stroke();tx('N',60,-52,14,'#b33a3a','center',800);tx('S',60,62,14,'#2f58c4','center',800);ctx.restore();
+const lg=[A+PI-.5,A+PI+.5];lg.forEach((a,k)=>{const r1=30,r2=80,x1=P[0]+r1*Co(a),y1=P[1]+r1*S(a),x2=P[0]+r2*Co(a),y2=P[1]+r2*S(a);ctx.strokeStyle='#ffd36a';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+const ds=k?-1:1;if(Ic!==0)arrow(x1+(x2-x1)*(ds>0?.2:.8)*(Ic>0?1:1),y1+(y2-y1)*(ds*Math.sign(Ic)>0?.2:.8),x1+(x2-x1)*(ds*Math.sign(Ic)>0?.8:.2),y1+(y2-y1)*(ds*Math.sign(Ic)>0?.8:.2),'#b5651d',2);
+const mx=(x1+x2)/2+Co(a)*14,my=(y1+y2)/2+S(a)*14;ctx.strokeStyle='#35506b';ctx.lineWidth=1.3;ctx.beginPath();ctx.arc(mx,my,6,0,PI*2);ctx.stroke();if(k){ctx.beginPath();ctx.arc(mx,my,1.8,0,PI*2);ctx.fillStyle='#35506b';ctx.fill()}else{ctx.beginPath();ctx.moveTo(mx-3.5,my-3.5);ctx.lineTo(mx+3.5,my+3.5);ctx.moveTo(mx+3.5,my-3.5);ctx.lineTo(mx-3.5,my+3.5);ctx.stroke()}
+if(Ic!==0){const t=[-S(a),Co(a)],s2=Math.sign(Ic),ln=12+Math.min(30,F*1100),fx=(x1+x2)/2,fy=(y1+y2)/2;arrow(fx,fy,fx+t[0]*ln*s2,fy+t[1]*ln*s2,'#d63a3a',3)}});
+panel(12,12,Math.min(250,W-24),62);tx(lab,22,31,12,'#245de8','left',800);tx('I = '+(Ic>=0?'+':'−')+Math.abs(Ic).toFixed(2)+' A   ·   F = I·L·B = '+(Math.abs(Ic)*Ln*B).toFixed(3)+' N',22,49,11,'#17283d');tx('Arus balik → gaya balik: arm melambat lalu berhenti.',22,65,10,'#52677f')}
+/* ===== slide 13 · SMR + TDMR ===== */
+function fSmr(dt){const n=5,pitch=Math.min(20,(H-100)/6),wW=pitch*2,x0=18,x1=W-112,y0=H*.34,cyc=18,t=T%cyc,wr=t<10,per=2,sm=v=>v*v*(3-2*v);
+const k=wr?Math.min(n-1,Math.floor(t/per)):n-1,pr0=wr?(t%per)/per:1,pr=cl((pr0-.18)/.7,0,1),pe=sm(pr);ctx.globalAlpha=cl(Math.min(t,cyc-t)/.6,0,1);
+const hdY=y0+k*pitch;if(st.hy===undefined)st.hy=hdY;st.hv=(st.hv||0)+((hdY-st.hy)*110-(st.hv||0)*12)*dt;st.hy+=st.hv*dt;
+for(let i=0;i<n;i++){const dn=wr?(i<k?1:i===k?pe:0):1;if(dn<=0)continue;const y=y0+i*pitch,L=(x1-x0)*dn,xs=i%2?x1-L:x0;ctx.save();ctx.shadowColor='rgba(25,50,85,.3)';ctx.shadowBlur=8;ctx.shadowOffsetY=3;const g=ctx.createLinearGradient(0,y,0,y+wW);g.addColorStop(0,i%2?'#3a8fb5':'#4aa0c6');g.addColorStop(1,i%2?'#245c7a':'#2e7ea3');ctx.fillStyle=g;ctx.fillRect(xs,y,L,wW);ctx.restore();ctx.fillStyle='rgba(255,255,255,.45)';ctx.fillRect(xs,y,L,1.5);
+for(let j=0;j<L-8;j+=12){if((j/12*7+i*3)%3<2){ctx.fillStyle='rgba(255,255,255,.3)';ctx.fillRect(xs+j+3,y+5,5,wW-10)}}}
+for(let i=0;i<n;i++){const dn=wr?(i<k?1:i===k?pe:0):1;if(dn<=0)continue;const y=y0+i*pitch,h=i===n-1?wW:pitch,L=(x1-x0)*dn,xs=i%2?x1-L:x0;ctx.strokeStyle='rgba(255,255,255,.8)';ctx.setLineDash([4,3]);ctx.lineDashOffset=-T*10;ctx.lineWidth=1;ctx.strokeRect(xs+.5,y+.5,L-1,h-1);ctx.setLineDash([])}
+if(wr){const hx=k%2?x1-(x1-x0)*pe:x0+(x1-x0)*pe,y=st.hy;ctx.fillStyle='rgba(25,50,85,.25)';ctx.beginPath();ctx.ellipse(hx+4,y+wW+6,14,4,0,0,PI*2);ctx.fill();const gl=ctx.createRadialGradient(hx+4,y+wW/2,1,hx+4,y+wW/2,26);gl.addColorStop(0,'rgba(255,198,109,.8)');gl.addColorStop(1,'rgba(255,198,109,0)');if(pr>0&&pr<1){ctx.fillStyle=gl;ctx.beginPath();ctx.arc(hx+4,y+wW/2,26,0,PI*2);ctx.fill()}
+const hg=ctx.createLinearGradient(0,y-3,0,y+wW+3);hg.addColorStop(0,'#ffe0a0');hg.addColorStop(1,'#d9962e');ctx.fillStyle=hg;ctx.strokeStyle='#8a5d12';ctx.beginPath();ctx.roundRect(hx-4,y-3,16,wW+6,3);ctx.fill();ctx.stroke();
+tx('write head lebar → menimpa separuh track sebelumnya',x0,y0+n*pitch+wW-pitch+22,11,'#8a5d12','left',700);tx('SMR · penulisan bertumpuk seperti genteng',12,20,13,'#17283d','left',800)}
+else{const u=sm(cl((t-10)/8,0,1)),rx=x0+(x1-x0)*u,ys=[1,2,3].map(i=>y0+i*pitch+pitch/2);if(!st.rx)st.rx=ys.map(()=>({x:rx,v:0}));st.ph=(st.ph||0)+40*dt;
+ys.forEach((y,i)=>{const o=st.rx[i];o.v+=((rx-o.x)*(55-i*10)-o.v*9)*dt;o.x+=o.v*dt;ctx.fillStyle='rgba(25,50,85,.22)';ctx.beginPath();ctx.ellipse(o.x+2,y+8,9,3,0,0,PI*2);ctx.fill();ctx.fillStyle='#08a9b7';ctx.shadowColor='#08a9b7';ctx.shadowBlur=8;ctx.beginPath();ctx.roundRect(o.x-6,y-5,14,10,3);ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='rgba(8,169,183,.6)';ctx.setLineDash([5,5]);ctx.lineDashOffset=-st.ph;ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(o.x+8,y);ctx.bezierCurveTo(o.x+60,y,W-140,y0+wW*.8+12,W-100,y0+wW*.8+12+(y-ys[0])*.4);ctx.stroke();ctx.setLineDash([])});
+ctx.fillStyle='#fff';ctx.strokeStyle='#08a9b7';ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect(W-100,y0+4,88,wW*1.6,8);ctx.fill();ctx.stroke();tx('Joint',W-56,y0+wW*.8,11,'#087f9b','center',800);tx('decoder',W-56,y0+wW*.8+14,11,'#087f9b','center',800);tx('TDMR · 3 reader membaca bersama',12,20,13,'#17283d','left',800);tx('interferensi antartrack dibuang saat decoding',x0,y0+n*pitch+wW-pitch+22,11,'#087f9b','left',700)}ctx.globalAlpha=1}
+const F={hdd:fHDD,anatomy:fHDD,end:fHDD,coil:fCoil,orientation:fOri,grain:fGrain,hamr:fHamr,sensor:fSensor,wallace:fWall,vcm:fVcm,smr:fSmr};
+function loop(now){requestAnimationFrame(loop);const dt=cl((now-last)/1000,0,.05);last=now;if(W>10&&H>10){T+=dt;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);ctx.lineCap='butt';ctx.setLineDash([]);ctx.globalAlpha=1;ctx.shadowColor='transparent';try{F[kind](dt)}catch(e){console.error(kind,e)}}}
+requestAnimationFrame(loop)}
+
+[['hero3d','hdd'],['anatomy3d','anatomy'],['coil3d','coil'],['orientation3d','orientation'],['grain3d','grain'],['hamr3d','hamr'],['sensor3d','sensor'],['wallace3d','wallace'],['vcm3d','vcm'],['smr3d','smr'],['end3d','end']].forEach(x=>setupCanvas(...x));
+const parts={platter:['Platter — media magnetik','Lapisan feromagnetik menyimpan bit melalui orientasi magnetisasi.'],spindle:['Spindle — penggerak rotasi','Motor BLDC memutar piringan dengan kecepatan stabil.'],head:['Read/write head — transduser','Write head membangkitkan medan; read sensor mendeteksi medan dari bit.'],arm:['Actuator arm — lengan presisi','Menggerakkan head secara radial untuk memilih track.'],vcm:['VCM — aktuator elektromagnetik','Gaya Lorentz pada kumparan menghasilkan torsi untuk menggerakkan lengan.']};
+function showPart(p){window.hlPart=p;document.getElementById('partTitle').textContent=parts[p][0];document.getElementById('partText').textContent=parts[p][1]}
+function val(id){return +document.getElementById(id).value}
+function bindRange(id,fn){document.getElementById(id).addEventListener('input',fn)}
+function ampUpdate(){let I=val('current'),N=val('turns'),g=val('gap'),hc=val('hc');document.getElementById('iv').textContent=I+' mA';document.getElementById('nv').textContent=N+' turns';document.getElementById('gv').textContent=g+' nm';document.getElementById('hcv').textContent=hc+' a.u.';let H=I*N/Math.sqrt(g/80);document.getElementById('fieldOut').textContent=H.toFixed(1)+' a.u.';window.ampH=H;document.getElementById('ampBar').style.width=Math.min(100,H/hc*100)+'%'}
+['current','turns','gap','hc'].forEach(id=>bindRange(id,ampUpdate));ampUpdate();
+function runAmp(){let H=window.ampH,hc=val('hc'),ok=H>=hc;document.getElementById('bitOut').textContent=ok?'WRITTEN':'0 → 0';document.getElementById('bitOut').style.color=ok?'#42dfa4':'#ffc66d';document.getElementById('ampFeedback').textContent=ok?'SUCCESS: Hwrite melampaui Hc. Orientasi bit berhasil dibalik.':'FIELD TOO WEAK: naikkan arus/lilitan atau kurangi gap.'}
+function resetAmp(){['current','turns','gap','hc'].forEach((id,i)=>document.getElementById(id).value=[40,20,80,18][i]);ampUpdate();document.getElementById('bitOut').textContent='UNWRITTEN'}
+window.orientMode='lmr';function setOrientation(m){window.orientMode=m;let pmr=m==='pmr';document.getElementById('orientationTitle').textContent=pmr?'Perpendicular Magnetic Recording':'Longitudinal Magnetic Recording';document.getElementById('orientationText').textContent=pmr?'Vektor magnetisasi berdiri tegak lurus bidang piringan. PMR memakai Soft Magnetic Underlayer sebagai jalur balik fluks dan membantu mengurangi efek demagnetisasi.':'Magnetisasi sejajar bidang piringan. Ketika bit makin rapat, konfigurasi kutub sejenis di sekitar transisi dapat memperkuat medan demagnetisasi.';document.getElementById('lmrBtn').classList.toggle('primary',!pmr);document.getElementById('pmrBtn').classList.toggle('primary',pmr)}
+function thermalUpdate(){let d=val('diam'),ku=val('ku'),t=val('temp');document.getElementById('dv').textContent=d+' nm';document.getElementById('kuv').textContent=ku.toFixed(2)+' MJ/m³';document.getElementById('tv').textContent=t+' K';window.grainD=d}
+['diam','ku','temp'].forEach(id=>bindRange(id,thermalUpdate));thermalUpdate();
+function calcThermal(){let d=val('diam')*1e-9,ku=val('ku')*1e6,t=val('temp'),k=1.380649e-23,V=Math.PI/6*d**3,delta=ku*V/(k*t),ok=delta>=60;document.getElementById('deltaOut').textContent=delta.toFixed(1);document.getElementById('stableOut').textContent=ok?'STABLE':'RISK';document.getElementById('stableOut').style.color=ok?'#42dfa4':'#ffad65';document.getElementById('thermalFeedback').textContent=ok?'Δ ≥ 60 pada model sederhana: penghalang energi relatif besar.':'Δ < 60: fluktuasi termal lebih berpotensi membalik magnetisasi. Naikkan Ku/volume atau turunkan suhu.'}
+function presetThermal(){document.getElementById('diam').value=5;document.getElementById('ku').value=6;document.getElementById('temp').value=300;thermalUpdate();calcThermal()}
+window.hamrIndex=0;const hs=[['1. Cold media',25,'Media stabil','Suhu ruang: Hc ≈ 50 kOe, jauh di atas medan head (≈ 15 kOe), sehingga bit tidak berubah.'],['2. Laser heats spot',250,'Pemanasan lokal','Laser dan NFT memusatkan energi ke titik nano; Hc turun tetapi masih di atas medan head.'],['3. Coercivity drops',430,'Jendela penulisan','Mendekati suhu Curie (≈ 450°C), Hc < medan head sehingga bit dapat dibalik.'],['4. Cool & lock',25,'Bit terkunci','Media mendingin cepat; Hc kembali tinggi dan orientasi baru terkunci.']];function hamrRender(){let a=hs[window.hamrIndex];document.getElementById('hamrTitle').textContent=a[0];document.getElementById('hamrTemp').textContent=a[1]+'°C';document.getElementById('hamrDesc').textContent=a[3];document.getElementById('hamrBar').style.width=(window.hamrIndex+1)*25+'%'}function hamrStep(){window.hamrIndex=(window.hamrIndex+1)%4;hamrRender()}function hamrReset(){window.hamrIndex=0;hamrRender()}hamrRender();
+const sensors={amr:['2–4%','Anisotropic Magnetoresistance','Resistansi film Permalloy berubah terhadap sudut antara arus dan magnetisasi.'],gmr:['10–20%','Giant Magnetoresistance','Hamburan elektron bergantung-spin pada lapisan feromagnetik/nonmagnetik menghasilkan perubahan resistansi.'],tmr:['200–604%','Tunneling Magnetoresistance','Elektron menerobos penghalang isolator ultra-tipis; resistansi bergantung pada konfigurasi magnetisasi.']};function sensorChange(){let a=sensors[document.getElementById('sensorSelect').value];document.getElementById('sensorValue').textContent=a[0];document.getElementById('sensorName').textContent=a[1];document.getElementById('sensorDesc').textContent=a[2]}
+window.flyD=2;window.waveL=40;function wallUpdate(){window.flyD=val('fly');window.waveL=val('wave');document.getElementById('flyv').textContent=window.flyD+' nm';document.getElementById('wavev').textContent=window.waveL+' nm'}['fly','wave'].forEach(id=>bindRange(id,wallUpdate));wallUpdate();
+function calcWallace(){let d=window.flyD,l=window.waveL,ratio=Math.exp(-2*Math.PI*d/l),loss=-54.6*d/l;document.getElementById('signalOut').textContent=(ratio*100).toFixed(1)+'%';document.getElementById('lossOut').textContent=loss.toFixed(1)+' dB';document.getElementById('wallaceFeedback').textContent='Sinyal relatif = exp(−2πd/λ). Semakin besar d/λ, semakin besar rugi spasi.'}calcWallace();
+function vcmUpdate(){let I=val('vcmI'),L=val('vcmL'),B=val('vcmB'),F=I*L*B;document.getElementById('vcmiv').textContent=I.toFixed(2)+' A';document.getElementById('vcmLv').textContent=L.toFixed(2)+' m';document.getElementById('vcmbv').textContent=B.toFixed(2)+' T';document.getElementById('forceOut').textContent=F.toFixed(3)+' N'}['vcmI','vcmL','vcmB'].forEach(id=>bindRange(id,vcmUpdate));vcmUpdate();
+const qs=[['Apa efek menaikkan arus kumparan jika parameter lain tetap?',['Medan tulis cenderung meningkat','Koersivitas media otomatis turun','Piringan berhenti berputar'],0,'Dari Ampère, gaya gerak magnetik sebanding dengan N·I.'],['Mengapa grain yang makin kecil dapat menjadi tidak stabil?',['Energi termal relatif makin dominan','Medan magnet selalu nol','Resistansi tembaga naik'],0,'Volume mengecil sehingga penghalang anisotropi KuV ikut mengecil.'],['Apa peran pemanasan pada HAMR?',['Menghilangkan kebutuhan medan magnet','Menurunkan koersivitas sementara agar bit mudah ditulis','Mendinginkan spindle'],1,'Media dipanaskan mendekati suhu Curie untuk membuka jendela switching.'],['Mengapa sensor TMR sensitif?',['Karena efek tunneling bergantung pada konfigurasi spin','Karena memakai kumparan besar','Karena membaca putaran platter'],0,'Konduktansi tunneling bergantung pada orientasi magnetisasi lapisan.']];
+let qi=0,score=0,answered=false;function renderQ(){let q=qs[qi];document.getElementById('qCount').textContent='QUESTION '+(qi+1)+' / '+qs.length;document.getElementById('question').textContent=q[0];let o=document.getElementById('options');o.innerHTML='';q[1].forEach((v,i)=>{let b=document.createElement('button');b.className='quizopt';b.textContent=String.fromCharCode(65+i)+'. '+v;b.onclick=()=>answer(i,b);o.appendChild(b)});document.getElementById('quizFeedback').textContent='';document.getElementById('nextQ').disabled=true;answered=false}
+function answer(i,b){if(answered)return;answered=true;let q=qs[qi];let buttons=[...document.querySelectorAll('.quizopt')];buttons[q[2]].classList.add('correct');if(i===q[2]){score+=100;document.getElementById('quizFeedback').textContent='BENAR +100 XP. '+q[3]}else{b.classList.add('wrong');document.getElementById('quizFeedback').textContent='Belum tepat. '+q[3]}document.getElementById('score').textContent=score+' XP';document.getElementById('nextQ').disabled=false}
+function nextQuestion(){qi++;if(qi>=qs.length){document.getElementById('question').textContent='Challenge complete!';document.getElementById('options').innerHTML='<h2 class="accent">'+score+' / 400 XP</h2><p class="small">Kamu telah menyelesaikan checkpoint.</p>';document.getElementById('nextQ').textContent='RESTART QUIZ';document.getElementById('nextQ').disabled=false;document.getElementById('nextQ').onclick=()=>{qi=0;score=0;document.getElementById('score').textContent='0 XP';document.getElementById('nextQ').onclick=nextQuestion;document.getElementById('nextQ').textContent='LANJUT →';renderQ()};return}renderQ()}renderQ();
+</script>
+<script>
+/* CSS 3D layer: genuine perspective transforms, independent of the 2D scientific canvases. */
+const DEPTH_ON=[]; /* indeks .visual yang diberi overlay HDD CSS; kosong karena canvas sudah menggambar HDD */
+document.addEventListener('DOMContentLoaded',()=>{
+ document.querySelectorAll('.visual').forEach((host,i)=>{if(!DEPTH_ON.includes(i))return;
+   const stage=document.createElement('div');stage.className='depth-stage'+([1,4,6,9].includes(i)?' small-model':'');
+   stage.setAttribute('aria-hidden','true');
+   stage.innerHTML='<div class="depth-hdd"><div class="depth-glow"></div><div class="depth-platter"></div><div class="depth-arm"></div></div>';
+   host.appendChild(stage);
+   if([2,5,8,11].includes(i))stage.classList.add('depth-static');
+   const orbit=document.createElement('div');orbit.className='motion-orbit';host.appendChild(orbit);
+ });
+ // Animated and still 2D concept strips, inserted only into suitable explanatory cards.
+ const cards=[...document.querySelectorAll('.cards3 .card')];
+ const labels=[['CURRENT','COIL','FIELD'],['GRAIN','STABILITY','WRITE'],['HEAT','SWITCH','COOL']];
+ cards.forEach((card,i)=>{
+   if(i%3!==0)return;
+   const group=labels[Math.floor(i/3)%labels.length];
+   const d=document.createElement('div');d.className='diagram2d'+(i%2?' static':'');
+   d.innerHTML='<span class="node">'+group[0]+'</span><span class="arrow">→</span><span class="node">'+group[1]+'</span><span class="arrow">→</span><span class="node">'+group[2]+'</span>';
+   card.appendChild(d);
+ });
+});
+</script>
+
+</body></html>
